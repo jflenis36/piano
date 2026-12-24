@@ -9,16 +9,17 @@
   const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
   class Ruta {
+    // tareas(): lo que toca hoy además del día (repasos, siguiente lección, refuerzo): [{ titulo, texto, boton, hacer, clase }]
     // obra(id): cartucho actual de una canción, con el .mid del usuario si lo cargó.
-    constructor({ inicio, dia, motor, marcoTeclado, escenario, dias, ejercicios, obra, cargarMid, alCambiar }) {
-      Object.assign(this, { inicio, sitio: dia, motor, escenario, dias, ejercicios, obra, cargarMid, alCambiar });
+    constructor({ inicio, dia, motor, marcoTeclado, aula, dias, ejercicios, obra, cargarMid, alCambiar, tareas }) {
+      Object.assign(this, { inicio, sitio: dia, motor, aula, dias, ejercicios, obra, cargarMid, alCambiar, tareas });
       this.progreso = motor.progreso;
       this.elegido = this.abierto;
       dia.innerHTML = `
-        <div class="meta"><div><strong class="meta-titulo"></strong><span class="meta-texto"></span></div><div class="meta-barra" role="progressbar" aria-label="Avance de la meta" aria-valuemin="0"><i></i></div><b class="meta-cuenta"></b><span class="meta-reloj"></span></div>
+        <div class="meta"><div><strong class="meta-titulo"></strong><span class="meta-texto"></span></div><div class="meta-barra" role="progressbar" aria-label="Avance de la meta" aria-valuemin="0"><i></i></div><b class="meta-cuenta"></b><span class="meta-reloj"></span><button type="button" class="posponer">Dejar pendiente</button></div>
         <div class="bloque setup" data-bloque="1"></div>
         <div class="bloque" data-bloque="2-5"></div>
-        <div class="bloque teoria" data-bloque="3"><article class="tarjeta leccion"><div class="texto-leccion"></div></article></div>
+        <div class="bloque" data-bloque="3"></div>
         <div class="bloque gimnasio" data-bloque="4"></div>
         <div class="logro" hidden role="status"></div>`;
       this.$ = (s) => dia.querySelector(s);
@@ -27,6 +28,7 @@
       this.practica = new PS.Practica(motor, { marcoTeclado, extremo: this.extremo, secuencia: true });
       this.$('[data-bloque="2-5"]').append(this.practica.raiz);
       this.gimnasio = new PS.Gimnasio(this.$('[data-bloque="4"]'), motor, marcoTeclado);
+      this.$('.posponer').onclick = () => this._posponer();
       this.minutero = 0;
       setInterval(() => { if (this.bloque && !document.hidden) { this.minutero++; this._reloj(); } }, 1000);
     }
@@ -39,35 +41,45 @@
       return this.dias[n - 1];
     }
 
+    // La cápsula abre la lección completa del currículo, que pide más tiempo que el texto breve del día.
+    minutos(d) {
+      return d.minutos.map((m, i) => (i === 2 ? Math.max(20, m) : m));
+    }
+
     // --- Pantalla principal ---
     pintarInicio() {
       const abierto = this.abierto;
       const todos = this.dias.every((d) => this.progreso.diaCompleto(d.dia));
       const n = Math.min(this.elegido, this.dias.length);
       const d = this.plan(n);
-      const { hechos } = this.progreso.datos.ruta.dias[n] || { hechos: [] };
+      const { hechos, pospuestos = [] } = this.progreso.datos.ruta.dias[n] || { hechos: [] };
       const cerrado = n > abierto;
       const completo = hechos.length === 5;
       const metas = this.metas(d);
       const niveles = [...new Set(this.dias.map((x) => x.nivel))];
       const hechosDias = this.dias.filter((x) => this.progreso.diaCompleto(x.dia)).length;
-      const boton = cerrado ? `Termina el Día ${abierto} para abrirlo` : completo ? `Repasar el Día ${n}` : hechos.length ? `Continuar: ${BLOQUES[hechos.length]}` : `Empezar el Día ${n}`;
+      const boton = cerrado ? `Termina el Día ${abierto} para abrirlo` : completo ? (pospuestos.length ? `Retomar: ${BLOQUES[pospuestos[0] - 1]}` : `Repasar el Día ${n}`) : hechos.length ? `Continuar: ${BLOQUES[hechos.length]}` : `Empezar el Día ${n}`;
+      const tareas = this.tareas();
+      const min = this.minutos(d);
       this.inicio.innerHTML = `
         <section class="tarjeta hoy">
+          ${tareas.map((t, i) => `<div class="tarea ${t.clase || ''}"><div><strong>${seguro(t.titulo)}</strong><span>${seguro(t.texto)}</span></div><button type="button" data-tarea="${i}">${seguro(t.boton)}</button></div>`).join('')}
           <p class="tenue">Nivel ${d.nivel}: ${NIVELES[d.nivel]}</p>
           <h2>Día ${n}. ${seguro(d.titulo)}</h2>
           <p>${seguro(d.objetivo)}</p>
-          <ol>${BLOQUES.map((b, i) => `<li class="${i < hechos.length ? 'hecho' : i === hechos.length && !cerrado ? 'toca' : ''}"><i>${i < hechos.length ? '✓' : i + 1}</i><div><strong>${b}</strong><span>${seguro(metas[i])}</span></div><small>${d.minutos[i]} min</small></li>`).join('')}</ol>
+          <ol>${BLOQUES.map((b, i) => `<li class="${pospuestos.includes(i + 1) ? 'pendiente' : i < hechos.length ? 'hecho' : i === hechos.length && !cerrado ? 'toca' : ''}"><i>${pospuestos.includes(i + 1) ? '…' : i < hechos.length ? '✓' : i + 1}</i><div><strong>${b}</strong><span>${seguro(metas[i])}</span></div><small>${pospuestos.includes(i + 1) ? 'pendiente' : `${min[i]} min`}</small></li>`).join('')}</ol>
           <button type="button" class="empezar ${cerrado ? '' : 'verde'}" ${cerrado ? 'disabled' : ''}>${boton}</button>
         </section>
         <section class="tarjeta mapa">
-          <div class="cabeza"><h2>Mi Ruta de Conservatorio: Día 1 al Día ${this.dias.length}</h2><p class="tenue">${todos ? 'Ruta completa. Repasa cualquier día.' : `${hechosDias} de ${this.dias.length} días completos`}</p></div>
+          <div class="cabeza"><h2>Iniciación: Día 1 al Día ${this.dias.length}</h2><p class="tenue">${todos ? 'Iniciación completa. Tu formación sigue en Currículo.' : `${hechosDias} de ${this.dias.length} días completos`}</p></div>
           ${niveles.map((v) => `<h3>Nivel ${v}: ${NIVELES[v]}</h3><div class="dias">${this.dias.filter((x) => x.nivel === v).map((x) => {
     const fin = this.progreso.diaCompleto(x.dia);
-    const estado = fin ? 'hecho' : x.dia === abierto ? 'toca' : 'cerrado';
-    return `<button type="button" data-dia="${x.dia}" class="${estado}" aria-pressed="${x.dia === n}" aria-label="Día ${x.dia}, ${seguro(x.titulo)}, ${{ hecho: 'completo', toca: 'abierto', cerrado: 'cerrado' }[estado]}"><b>${x.dia}</b><span>${fin ? '✓' : estado === 'cerrado' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1v10H6V10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>' : 'hoy'}</span></button>`;
+    const falta = fin && this.progreso.datos.ruta.dias[x.dia].pospuestos?.length;
+    const estado = falta ? 'pendiente' : fin ? 'hecho' : x.dia === abierto ? 'toca' : 'cerrado';
+    return `<button type="button" data-dia="${x.dia}" class="${estado}" aria-pressed="${x.dia === n}" aria-label="Día ${x.dia}, ${seguro(x.titulo)}, ${{ hecho: 'completo', pendiente: 'con bloques pendientes', toca: 'abierto', cerrado: 'cerrado' }[estado]}"><b>${x.dia}</b><span>${falta ? 'falta' : fin ? '✓' : estado === 'cerrado' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1v10H6V10zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>' : 'hoy'}</span></button>`;
   }).join('')}</div>`).join('')}
         </section>`;
+      this.inicio.querySelectorAll('[data-tarea]').forEach((b) => { b.onclick = tareas[b.dataset.tarea].hacer; });
       this.inicio.querySelector('.empezar').onclick = () => this.entrarDia(n);
       this.inicio.querySelectorAll('[data-dia]').forEach((b) => {
         b.onclick = () => {
@@ -110,7 +122,7 @@
       return [
         `Completar ${plural(d.setup.length, 'ajuste', 'ajustes')} en el panel real`,
         d.calentamiento.map((c) => `${this.ejercicios.get(c.ejercicio).titulo}: ${c.reps} sin error por mano a ${c.bpm} BPM`).join('. '),
-        `Probar la escena 3D y acertar ${d.preguntas.length} preguntas`,
+        'Comprender la lección, practicarla y completar la comprobación',
         gim[0].toUpperCase() + gim.slice(1),
         d.pieza.recital ? `Tocar completas, con las dos manos y al ${d.pieza.ritmo} %: ${this.recital(d).map((x) => x.base.titulo).join(' y ')}` : `${p.base.titulo}, ${p.tramos.map(([a, b]) => (a === 1 && b === p.cartucho.compases ? 'completa' : `compases ${a}-${b}`)).join(' y ')}: ${d.pieza.reps} sin error por mano${d.pieza.ritmo < 100 ? ` al ${d.pieza.ritmo} %` : ''}`,
       ];
@@ -121,9 +133,9 @@
       if (n > this.abierto) return;
       this.dia = n;
       this.elegido = n;
-      const { hechos } = this.progreso.diaRuta(n);
+      const { hechos, pospuestos = [] } = this.progreso.diaRuta(n);
       this.repaso = hechos.length === 5;
-      this.abrirBloque(this.repaso ? 1 : hechos.length + 1);
+      this.abrirBloque(this.repaso ? pospuestos[0] || 1 : hechos.length + 1);
     }
 
     // Bloques del día abierto que se pueden visitar: los hechos y el siguiente.
@@ -139,9 +151,10 @@
       const ruta = this.progreso.diaRuta(this.dia);
       // Un bloque ya hecho se repasa con el contador en cero y sin tocar lo logrado.
       const hecho = ruta.hechos.includes(b);
-      const avance = (this.avance = hecho ? {} : (ruta.avance[b] = ruta.avance[b] || {}));
+      const avance = (this.avance = hecho && !ruta.pospuestos?.includes(b) ? {} : (ruta.avance[b] = ruta.avance[b] || {}));
       this.minutero = avance.segundos || 0;
       this.sitio.querySelectorAll('.bloque').forEach((x) => { x.hidden = !x.dataset.bloque.split('-').includes(String(b)); });
+      this.$('.posponer').hidden = hecho;
       this.$('.meta-titulo').textContent = `${b}. ${BLOQUES[b - 1]}`;
       this.$('.meta-texto').textContent = `Meta: ${this.metas(d)[b - 1]}`;
       this.alCambiar();
@@ -158,7 +171,7 @@
     }
 
     _reloj() {
-      const m = this.plan(this.dia).minutos[this.bloque - 1];
+      const m = this.minutos(this.plan(this.dia))[this.bloque - 1];
       if (this.avance) this.avance.segundos = this.minutero;
       this.$('.meta-reloj').textContent = `${Math.floor(this.minutero / 60)}:${String(this.minutero % 60).padStart(2, '0')} de unos ${m} min`;
     }
@@ -229,23 +242,14 @@
       }
     }
 
-    _teoria(d, a) {
-      this.escenario.mudar(this.$('[data-bloque="3"]'), false);
-      const hechas = new Set(a.hechas || []);
-      const total = PS.metaLeccion(d);
-      const contar = () => this._meta(Math.min(total, hechas.size), total);
-      PS.pintarLeccion(this.$('.texto-leccion'), d, {
-        escenario: this.escenario, hechas,
-        alAvanzar: () => {
-          a.hechas = [...hechas];
-          this.progreso.guardar();
-          contar();
-          if (hechas.size >= total) this._lograr();
-        },
-      });
-      this.escenario.activar();
+    // La lección del currículo que corresponde al día, entera, con sus seis pasos.
+    _teoria(d) {
+      const l = PS.leccionDelDia(d.dia);
+      const contar = () => this._meta(this.motor.aprendizaje.verLeccion(l.id).pasos.length, PS.pasosLeccion.length);
+      this.$('[data-bloque="3"]').append(this.aula.raiz);
+      this.contarPasos = setInterval(contar, 1000);
       contar();
-      if (hechas.size >= total) this._lograr();
+      this.aula.abrir(l, { cierre: 'Seguir con el día', alCerrar: () => this._lograr() });
     }
 
     _gimnasio(d, a) {
@@ -267,6 +271,15 @@
       if (d.gimnasio.some((t, k) => a.van[k] < t.meta)) this.gimnasio.activar();
     }
 
+    // Un bloque difícil no detiene el día: se anota y se puede retomar.
+    _posponer() {
+      const { dia, bloque } = this;
+      if (!this.progreso.terminarBloque(dia, bloque, true)) return;
+      this.progreso.fijarNivel(this.plan(this.abierto).nivel);
+      if (bloque < 5) this.abrirBloque(bloque + 1);
+      else { this.elegido = dia; this.alSalir(); }
+    }
+
     _lograr() {
       const { dia, bloque } = this;
       const nuevo = this.progreso.terminarBloque(dia, bloque);
@@ -277,8 +290,8 @@
       const fin = bloque === 5;
       const ultimo = dia === this.dias.length;
       caja.innerHTML = `<div class="tarjeta"><b class="sello">✓</b><h2>${fin ? `Día ${dia} completo` : `${BLOQUES[bloque - 1]}: meta cumplida`}</h2>
-        <p>${fin ? (ultimo ? 'Terminaste los 30 días. Puedes repasar cualquiera y seguir con tu repertorio en Estudio Libre.' : `Se abrió el Día ${dia + 1}: ${seguro(this.plan(dia + 1).titulo)}. Descansa y vuelve mañana; el cerebro fija lo aprendido al dormir.`) : `Sigue: ${BLOQUES[bloque]}.`}</p>
-        <div class="fila"><button type="button" class="verde seguir">${fin ? 'Volver a Mi Ruta' : 'Continuar'}</button></div></div>`;
+        <p>${fin ? (ultimo ? 'Terminaste la iniciación. Tu formación sigue en Currículo, y los repasos te esperan en Hoy.' : `Se abrió el Día ${dia + 1}: ${seguro(this.plan(dia + 1).titulo)}. Descansa y vuelve mañana; el cerebro fija lo aprendido al dormir.`) : `Sigue: ${BLOQUES[bloque]}.`}</p>
+        <div class="fila"><button type="button" class="verde seguir">${fin ? 'Volver a Hoy' : 'Continuar'}</button></div></div>`;
       caja.hidden = false;
       const seguir = () => {
         clearTimeout(this.espera);
@@ -304,7 +317,8 @@
       clearTimeout(this.paso);
       this.$('.logro').hidden = true;
       if (this.bloque === 2 || this.bloque === 5) this.practica.desactivar();
-      if (this.bloque === 3) this.escenario.pausar();
+      clearInterval(this.contarPasos);
+      if (this.bloque === 3) this.aula.salir();
       if (this.bloque === 4) this.gimnasio.desactivar();
       this.motor.detener();
       this.progreso.guardar();

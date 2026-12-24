@@ -75,8 +75,8 @@
   c('expresion', 'interpretacion', 'Dar forma a una frase con dinámica y respiración', 'signos', [['dinamica_oido', {}], ['signo', { grupo: 'expresion' }], ['concepto']]);
   c('pedal_estilo', 'interpretacion', 'Usar pedal, rubato y estilo con criterio', 'expresion', [['concepto']], { variedad: 5 });
 
-  c('improvisacion', 'creacion', 'Improvisar frases sobre acordes', 'otras_escalas funciones', [], toca);
-  c('composicion', 'creacion', 'Desarrollar un motivo hasta una pieza', 'improvisacion forma', [], toca);
+  c('improvisacion', 'creacion', 'Improvisar frases sobre acordes', 'otras_escalas funciones', [], { ejecucion: true, sinMedida: true });
+  c('composicion', 'creacion', 'Desarrollar un motivo hasta una pieza', 'improvisacion forma', [], { ejecucion: true, sinMedida: true });
 
   c('forma', 'analisis', 'Reconocer motivos, frases y formas', '', [['forma', {}], ['concepto']]);
   c('analisis', 'analisis', 'Explicar cómo está hecha una pieza', 'forma funciones', [['concepto']], { variedad: 6 });

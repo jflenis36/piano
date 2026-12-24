@@ -147,7 +147,7 @@
       $('.i-si').onclick = () => { $('.i-juicio').hidden = true; this._punto(true); if (this.activa && !this.cumplida) this._sonarBase(); };
       $('.i-no').onclick = () => { $('.i-juicio').hidden = true; this._punto(false); this._aviso('Usa menos notas: una por compás basta. Lo importante es no soltar el pulso.'); };
 
-      motor.addEventListener('nota', ({ detail }) => this.activa && this.pestana === 'sniper' && this._tocada(detail.midi));
+      motor.addEventListener('nota', ({ detail }) => this.activa && this.pestana === 'sniper' && this._tocada(detail.midi, detail.origen));
       motor.addEventListener('fin', ({ detail }) => this.activa && this._fin(detail));
       motor.addEventListener('estado', () => this.activa && this._botones());
       motor.addEventListener('pulso', ({ detail: p }) => {
@@ -237,7 +237,21 @@
       a.dataset.clase = clase;
     }
 
-    _punto(ok) {
+    // visto: la app comprobó la respuesta (tecla tocada en pantalla o por USB-MIDI). Si no, es tu valoración.
+    _evidencia(ok, { visto = false, valor = ok ? 1 : 0.5, origen } = {}) {
+      const { aprendizaje } = this.motor;
+      const fuente = !visto ? 'propia' : origen === 'midi' ? 'midi' : 'pantalla';
+      if (this.pestana === 'sniper') {
+        const id = this.ver === 'nombres' ? 'notas_teclado' : 'orientacion';
+        if (visto) { aprendizaje.responder(id, { ok, ayuda: this.ver === 'nombres', tipo: 'encontrar', item: `sniper${this.meta}`, error: 'visual' }); this.motor.progreso.guardar(); }
+        else aprendizaje.explorar([id]);
+      } else if (this.pestana === 'lectura') aprendizaje.tocar(['primera_vista'], { valor, fuente, obra: `lectura_${this.$('.l-dif').value}${this.$('.l-manos').value}` });
+      else if (this.pestana === 'improvisa') aprendizaje.tocar(['improvisacion'], { valor, fuente: 'propia', obra: this.base?.id });
+      else aprendizaje.explorar(['melodia_oido']);
+    }
+
+    _punto(ok, evidencia) {
+      this._evidencia(ok, evidencia);
       this.marcador.anotar(ok);
       if (!ok || !this.tarea) return;
       this.van++;
@@ -335,11 +349,11 @@
       this.motor.audio.tocar(this.meta, 0.6, this.motor.audio.ahora() + 0.02, 1.4);
     }
 
-    _tocada(midi) {
+    _tocada(midi, origen) {
       if (this.resuelta || !this.$('.s-juicio').hidden) return;
       const ok = midi === this.meta;
-      if (ok) return this._juzgar(true);
-      this._punto(false);
+      if (ok) return this._juzgar(true, { visto: true, origen });
+      this._punto(false, { visto: true, origen });
       this.motor.teclado.marcar(midi, 'fallo');
       setTimeout(() => this.motor.teclado.desmarcar(midi, 'fallo'), 500);
       const igual = midi % 12 === this.meta % 12;
@@ -347,10 +361,10 @@
       return undefined;
     }
 
-    _juzgar(ok) {
+    _juzgar(ok, evidencia) {
       if (this.resuelta) return;
       this.resuelta = true;
-      this._punto(ok);
+      this._punto(ok, evidencia);
       this.marcoTeclado.classList.remove('oscuro');
       this.motor.teclado.marcar(this.meta, 'respuesta');
       this._aviso(ok ? '¡Exacto!' : 'Bien visto. Fíjate en la pista y sigue.', ok ? 'bien' : 'mal');
@@ -414,7 +428,7 @@
       }
       if (resultado && !conSonido) {
         const ok = resultado.precision >= 0.8;
-        this._punto(ok);
+        this._punto(ok, { visto: true, valor: resultado.precision, origen: resultado.origen });
         this._aviso(`${resultado.acertadas} de ${resultado.pedidas} notas, ${resultado.aTiempo} a tiempo.`, ok ? 'bien' : 'mal');
         if (ok && !this.cumplida) setTimeout(() => this.activa && !this.motor.modo && this.nuevaLectura(), 2200);
         return;

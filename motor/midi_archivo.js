@@ -2,7 +2,8 @@
 (function (g) {
   const PS = (g.PianoStudio = g.PianoStudio || {});
 
-  // Devuelve { pistas: [{ nombre, notas, media }], bpm, cambiosTempo, compases: [{ negra, tipo }], tonalidad }
+  // Devuelve { pistas: [{ nombre, notas, media }], bpm, tempos: [{ negra, bpm }], cambiosTempo, compases: [{ negra, tipo }],
+  // tonalidad: la mayor que corresponde a la armadura, sinArmadura: el archivo no la trae, menor }
   function leerMidi(buffer) {
     const v = new DataView(buffer);
     const texto = (p, n) => String.fromCharCode(...new Uint8Array(buffer, p, n));
@@ -14,7 +15,8 @@
     const partes = new Map(); // pista y canal -> notas
     const tempos = [];
     const compases = [];
-    let tonalidad = 'C';
+    let tonalidad = null;
+    let menor = false;
     let p = 8 + v.getUint32(4);
     for (let pista = 0; p + 8 <= buffer.byteLength; pista++) {
       const fin = Math.min(buffer.byteLength, p + 8 + v.getUint32(p + 4));
@@ -44,7 +46,10 @@
           if (tipo === 0x03 && !nombre) nombre = new TextDecoder().decode(new Uint8Array(buffer, p, n)).trim();
           if (tipo === 0x51) tempos.push({ negra, bpm: 60e6 / ((v.getUint8(p) << 16) | v.getUint16(p + 1)) });
           if (tipo === 0x58) compases.push({ negra, tipo: [v.getUint8(p), 2 ** v.getUint8(p + 1)] });
-          if (tipo === 0x59 && tonalidad === 'C') tonalidad = { '-7': 'Cb', '-6': 'Gb', '-5': 'Db', '-4': 'Ab', '-3': 'Eb', '-2': 'Bb', '-1': 'F', 0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', 5: 'B', 6: 'F#', 7: 'C#' }[v.getInt8(p)] || 'C';
+          if (tipo === 0x59 && !tonalidad) {
+            menor = v.getUint8(p + 1) === 1;
+            tonalidad = { '-7': 'Cb', '-6': 'Gb', '-5': 'Db', '-4': 'Ab', '-3': 'Eb', '-2': 'Bb', '-1': 'F', 0: 'C', 1: 'G', 2: 'D', 3: 'A', 4: 'E', 5: 'B', 6: 'F#', 7: 'C#' }[v.getInt8(p)] || 'C';
+          }
           p += n;
           continue;
         }
@@ -75,7 +80,7 @@
       media: x.notas.reduce((s, n) => s + n.midi, 0) / x.notas.length,
     }));
     if (!pistas.length) throw new Error('El archivo no contiene notas de piano.');
-    return { pistas, bpm: tempos[0]?.bpm || 120, cambiosTempo: tempos.length > 1, compases, tonalidad };
+    return { pistas, bpm: tempos[0]?.bpm || 120, tempos, cambiosTempo: tempos.length > 1, compases, tonalidad: tonalidad || 'C', sinArmadura: !tonalidad, menor };
   }
 
   // Reparto inicial: con dos pistas o más, las dos con más notas; con una, se divide en el Do central.
@@ -131,7 +136,9 @@
       cartucho: {
         id, tipo: 'cancion', titulo, autor, fuente: `Archivo ${archivo}`, importado: true, nivel: 1,
         bpm: Math.max(20, Math.min(240, Math.round(datos.bpm))),
-        compas, compases, cambiosDeCompas, tonalidad: datos.tonalidad, notas: notas.filter((n) => n.duracion > 0),
+        compas, compases, cambiosDeCompas, tonalidad: datos.tonalidad, menor: datos.menor, sinArmadura: datos.sinArmadura,
+        ...(datos.cambiosTempo ? { tempos: datos.tempos.map((t) => ({ negra: r3(t.negra), bpm: Math.round(t.bpm) })) } : {}),
+        notas: notas.filter((n) => n.duracion > 0),
       },
     };
   }

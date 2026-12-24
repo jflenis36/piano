@@ -95,7 +95,7 @@
       const c = this.catalogo.get(id);
       const base = { estado: NADA, vencido: false, declarado: false, falta: [], precision: null, sinAyuda: 0, dias: 0 };
       if (!f) return base;
-      return c.ejecucion ? this._verEjecucion(f, base) : this._verPantalla(f, c, base);
+      return c.ejecucion ? this._verEjecucion(f, c, base) : this._verPantalla(f, c, base);
     }
 
     _verPantalla(f, c, v) {
@@ -124,7 +124,7 @@
       return this._vencer(f, v, flojo);
     }
 
-    _verEjecucion(f, v) {
+    _verEjecucion(f, c, v) {
       const bien = f.tocadas.filter((x) => x[1] >= 90);
       const midi = bien.filter((x) => x[2] === 'm');
       const dias = (l) => new Set(l.map((x) => x[0])).size;
@@ -135,6 +135,8 @@
         pide(new Set(midi.map((x) => x[3])).size >= CRITERIO.obras, `lograrlo en ${CRITERIO.obras} piezas o ejercicios distintos`),
         pide(f.ret >= CRITERIO.retencion, `conservarlo después de ${CRITERIO.retencion} días`),
       ];
+      // Crear no se mide contando notas: la app lo registra, pero no lo certifica.
+      if (c.sinMedida) v.falta = ['una opinión externa: improvisar y componer no se pueden calificar automáticamente, así que aquí el máximo es «En consolidación»'];
       Object.assign(v, { dias: dias(bien), sinAyuda: bien.length, declarado: bien.length > 0 && !midi.length });
       if (midi.length) v.precision = midi.reduce((s, x) => s + x[1], 0) / midi.length / 100;
       if (f.intro) v.estado = INTRO;
@@ -142,7 +144,7 @@
       if (f.tocadas.length) v.estado = CON_AYUDA;
       if (bien.length >= 2) v.estado = SIN_AYUDA;
       if (dias(bien) >= 3) v.estado = CONSOLIDA; // lo declarado por ti llega hasta aquí
-      if (reglas.every(Boolean)) v.estado = DOMINADO;
+      if (!c.sinMedida && reglas.every(Boolean)) v.estado = DOMINADO;
       return this._vencer(f, v, false);
     }
 

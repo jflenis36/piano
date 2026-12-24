@@ -12,44 +12,78 @@
 <body>
 <header class="barra-superior">
   <div class="titulo"><h1>Conservatorio Yamaha PSR-E383</h1><p id="nivel"></p></div>
+  <button type="button" class="volver-a" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><span></span></button>
   <nav class="pestanas-app" aria-label="Secciones">
-    <button type="button" data-modo-app="ruta">Mi Ruta</button>
-    <button type="button" data-modo-app="libre">Estudio Libre<span> / Sandbox</span></button>
+    <button type="button" data-lugar-app="inicio">Hoy</button>
+    <button type="button" data-lugar-app="curriculo">Currículo</button>
+    <button type="button" data-lugar-app="repertorio">Repertorio</button>
+    <button type="button" data-lugar-app="libre">Estudio Libre</button>
+    <button type="button" data-lugar-app="panel">Progreso</button>
   </nav>
   <nav class="fases"></nav>
   <div class="derecha">
     <button type="button" id="modo"><i></i><span>Modo Atril</span></button>
-    <button type="button" id="abrir-progreso">Progreso<span> y Niveles</span></button>
+    <button type="button" id="abrir-ajustes">Ajustes</button>
   </div>
 </header>
 <p id="aviso" role="status" hidden><span></span><button type="button" aria-label="Cerrar aviso">×</button></p>
 <main>
   <section id="inicio"></section>
   <section id="dia" hidden></section>
+  <section id="curriculo" hidden></section>
+  <section id="leccion" hidden></section>
+  <section id="sesion" hidden></section>
+  <section id="panel" hidden></section>
   <section id="fase-1" class="fase setup" hidden></section>
   <section id="fase-2" class="fase" hidden></section>
-  <section id="fase-3" class="fase teoria" hidden><article class="tarjeta leccion"></article></section>
+  <section id="fase-3" class="fase solo-3d" hidden></section>
   <section id="fase-4" class="fase gimnasio" hidden></section>
   <section id="fase-5" class="fase" hidden></section>
+  <section id="cuaderno" class="fase gimnasio" hidden></section>
 </main>
 <div id="almacen-teclado" hidden><div id="teclado" role="group" aria-label="Teclado de 61 teclas, de C2 a C7"></div></div>
 
-<dialog id="progreso" aria-labelledby="t-progreso"></dialog>
+<dialog id="ajustes" aria-labelledby="t-ajustes"></dialog>
+<dialog id="analisis" aria-labelledby="t-analisis"></dialog>
 <dialog id="importar" aria-labelledby="t-importar"></dialog>
 <dialog id="conexion" aria-labelledby="t-conexion"></dialog>
 
 <script src="librerias/vexflow-bravura.js"></script>
 <script src="motor/notas.js"></script>
+<script src="motor/teoria.js"></script>
 <script src="motor/transporte.js"></script>
 <script src="motor/audio.js"></script>
 <script src="motor/progreso.js"></script>
+<script src="motor/aprendizaje.js"></script>
 <script src="motor/cartuchos.js"></script>
 <script src="motor/midi.js"></script>
 <script src="motor/midi_archivo.js"></script>
 <script src="motor/digitacion.js"></script>
+<script src="motor/analisis.js"></script>
 <script src="motor/arreglos.js"></script>
 <script src="motor/evaluador.js"></script>
 <script src="motor/generador.js"></script>
+<script src="motor/retos.js"></script>
+<script src="motor/curriculo.js"></script>
+<script src="curriculo/competencias.js"></script>
+<script src="curriculo/etapa_01.js"></script>
+<script src="curriculo/etapa_02.js"></script>
+<script src="curriculo/etapa_03.js"></script>
+<script src="curriculo/etapa_04.js"></script>
+<script src="curriculo/etapa_05.js"></script>
+<script src="curriculo/etapa_06.js"></script>
+<script src="curriculo/etapa_07.js"></script>
+<script src="curriculo/etapa_08.js"></script>
+<script src="curriculo/etapa_09.js"></script>
+<script src="curriculo/etapa_10.js"></script>
+<script src="curriculo/etapa_11.js"></script>
+<script src="curriculo/etapa_12.js"></script>
+<script src="curriculo/etapa_13.js"></script>
+<script src="curriculo/etapa_14.js"></script>
+<script src="curriculo/etapa_15.js"></script>
+<script src="curriculo/etapa_16.js"></script>
+<script src="curriculo/etapa_17.js"></script>
+<script src="curriculo/etapa_18.js"></script>
 <script src="motor/teclado.js"></script>
 <script src="motor/motor.js"></script>
 <script src="motor/partitura.js"></script>
@@ -64,7 +98,10 @@
 <script src="motor/pentagrama3d.js"></script>
 <script src="motor/ritmo3d.js"></script>
 <script src="motor/escenario.js"></script>
-<script src="motor/leccion.js"></script>
+<script src="motor/entrenador.js"></script>
+<script src="motor/aula.js"></script>
+<script src="motor/tablero.js"></script>
+<script src="motor/cuaderno.js"></script>
 <script src="motor/gimnasio.js"></script>
 <script src="motor/ruta.js"></script>
 <script src="cartuchos/indice.js"></script>
