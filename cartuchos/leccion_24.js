@@ -23,7 +23,7 @@ PianoStudio.registrar({
     },
     {
       titulo: 'Quién canta',
-      texto: 'La derecha lleva la melodía y la izquierda acompaña. El [[acompanamiento]] siempre suena más suave. Si tapa la melodía, está demasiado fuerte aunque las notas sean correctas.',
+      texto: 'La derecha lleva la melodía y la izquierda acompaña. El [[acompanamiento]] suele sonar más suave. Si tapa la melodía, está demasiado fuerte aunque las notas sean correctas.',
     },
     {
       titulo: 'La excepción: a veces canta la izquierda',

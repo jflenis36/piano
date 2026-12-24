@@ -27,7 +27,7 @@ PianoStudio.registrar({
     },
     {
       titulo: 'La excepción: aquí no termina',
-      texto: 'Treinta días dan una base completa, no una carrera. Repite los días que te costaron, sube la velocidad de las obras hasta el 100 % y carga piezas nuevas en .mid. Lo que lees y oyes te sirve igual en un saxofón.',
+      texto: 'Treinta días son un comienzo, no una carrera. En la pestaña Currículo sigue tu formación. Repite los días que te costaron, sube la velocidad de las obras hasta el 100 % y carga piezas nuevas en .mid. Lo que lees y oyes te sirve igual en un saxofón.',
     },
   ],
   escena: {

@@ -1,7 +1,7 @@
 // Ejecutar con: node --test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const m of ['notas', 'transporte', 'progreso', 'cartuchos', 'midi', 'midi_archivo', 'digitacion', 'arreglos', 'evaluador', 'generador', 'glosario', 'panel', 'leccion', 'laboratorio', 'pentagrama3d', 'ritmo3d', 'escenario', 'ruta']) require(`../motor/${m}.js`);
+for (const m of ['notas', 'teoria', 'transporte', 'progreso', 'aprendizaje', 'cartuchos', 'midi', 'midi_archivo', 'digitacion', 'arreglos', 'evaluador', 'generador', 'glosario', 'panel', 'retos', 'curriculo', 'analisis', 'cuaderno', 'aula', 'tablero', 'laboratorio', 'pentagrama3d', 'ritmo3d', 'escenario', 'ruta']) require(`../motor/${m}.js`);
 const PS = globalThis.PianoStudio;
 
 const memoria = (inicial = {}) => {

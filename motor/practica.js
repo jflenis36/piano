@@ -30,7 +30,7 @@
             <button type="button" class="tocar">${ICONO.tocar}<span>Play</span></button>
           </div>
           <label class="tempo"><output></output><input type="range" min="${min}" max="${max}" step="${secuencia ? 5 : 1}" aria-label="Velocidad"><span>${secuencia ? '%' : 'BPM'}</span></label>
-          ${secuencia ? '<label class="llave"><input type="checkbox" class="repetir"><span>Bucle sin contar</span></label>'
+          ${secuencia ? '<label class="llave"><input type="checkbox" class="repetir"><span>Bucle libre</span></label>'
     : `<div class="grupo bucle">
             <label class="llave"><input type="checkbox" class="repetir"><span>Bucle</span></label>
             <label>del <select class="desde" aria-label="Desde el compás"></select></label>
@@ -38,6 +38,7 @@
           </div>`}
           <label class="llave"><input type="checkbox" class="clic" checked><span>Metrónomo</span></label>
           <label class="llave"><input type="checkbox" class="guia" checked><span>Sonido guía</span></label>
+          <button type="button" class="limpia">Ver limpio</button>
           <i class="corte"></i>
           <button type="button" class="ampliar">Ampliar teclas</button>
         </div>
@@ -60,6 +61,7 @@
       $('.repetir').onchange = (e) => this._bucle(e.target);
       if (!secuencia) $('.desde').onchange = $('.hasta').onchange = (e) => this._bucle(e.target);
       $('.ampliar').onclick = () => { motor.teclado.ampliar(!motor.teclado.ampliado); this._rotuloAmpliar(); };
+      $('.limpia').onclick = () => this._limpia(!document.body.classList.contains('atril'));
       $('.vista').onchange = (e) => { this.vista = e.target.value; this._acomodar(); };
 
       const si = (fn) => (e) => this.activa && fn(e.detail);
@@ -86,8 +88,15 @@
       requestAnimationFrame(cuadro);
     }
 
+    // Modo Atril despejado: quedan la partitura, el teclado y el botón de tocar.
+    _limpia(si) {
+      document.body.classList.toggle('atril', si);
+      this.$('.limpia').textContent = si ? 'Mostrar controles' : 'Ver limpio';
+    }
+
     desactivar() {
       this.activa = false;
+      this._limpia(false);
       this.marcoTeclado.classList.remove('oscuro');
       this.motor.detener();
     }
@@ -304,8 +313,12 @@
         const otra = this.orden[this.orden.indexOf(this.mano) + 1];
         return otra ? [`Seguir: ${MANOS[otra]}`, () => this.elegirMano(otra), 'principal'] : ['Cerrar', null, 'principal'];
       };
-      if (medido) return this._tarjeta(titulo, datos, [repetir, seguir()]);
+      if (medido) {
+        if (completa) this._evidencia(resultado.precision, resultado);
+        return this._tarjeta(titulo, datos, [repetir, seguir()]);
+      }
       const valorar = (v) => () => {
+        this._evidencia({ bien: 1, 'a medias': 0.7, repetir: 0.4 }[v], null);
         this.motor.progreso.autoevaluar(this.cartucho.id, v);
         if (v === 'bien') this._tarjeta('Bien. Un paso más', 'Sigue el orden: izquierda, derecha y juntas.', [repetir, seguir()]);
         else this._tarjeta('Baja la velocidad y repite por partes', 'Marca el bucle en los compases difíciles y vuelve con 10 BPM menos.', [repetir]);
@@ -313,8 +326,17 @@
       return this._tarjeta(titulo, 'En Modo Atril la app no oye tu Yamaha, así que tú decides.', [['Me salió fluido', valorar('bien')], ['Con algún tropiezo', valorar('a medias')], ['Necesito repetir', valorar('repetir')]]);
     }
 
+    // Deja la evidencia de una pasada completa. fuente: medida por USB-MIDI, tocada en pantalla o según tú.
+    _evidencia(valor, medido) {
+      if (medido && !medido.origen) return; // cable conectado, pero nadie tocó: no hay nada que anotar
+      const ids = PS.competenciasDePieza(this.cartucho);
+      const fuente = !medido ? 'propia' : medido.origen === 'midi' ? 'midi' : 'pantalla';
+      if (ids.length) this.motor.aprendizaje.tocar(ids, { valor, fuente, obra: this.cartucho.id.replace(/__v\d$/, '') });
+    }
+
     _finSecuencia(completa, medido, titulo, datos) {
       if (!completa) return undefined;
+      if (medido) this._evidencia(medido.precision, medido);
       const otra = ['Repetir', () => this.motor.iniciar('guia')];
       if (!this.cuentaVelocidad) return this._tarjeta('Buen ensayo', `Para sumar a la meta, llega al ${this.tarea.meta} % de velocidad (${Math.round((this.tarea.bpm * this.tarea.meta) / 100)} BPM).`, [otra, [`Tocar al ${this.tarea.meta} %`, () => { this.$('.tempo input').value = this.tarea.meta; this._velocidad(); this.motor.iniciar('guia'); }, 'principal']]);
       const falta = this._faltan(this.mano);
@@ -324,7 +346,7 @@
         if (medido.precision >= PRECISION) return this._sumar(`${titulo}. ${numero}${datos}`);
         return this._tarjeta(titulo, `${datos}. Para sumar hace falta un ${PRECISION * 100} %.`, [lento, [...otra, 'principal']]);
       }
-      return this._tarjeta(titulo, `${numero}En Modo Atril la app no oye tu Yamaha: marca «Sin errores» solo si todas las notas salieron bien y a tiempo.`, [['Sin errores', () => this._sumar(), 'verde'], ['Tuve un error', () => this._tarjeta('Vuelve a intentarlo', 'Esta repetición no suma. Mira qué nota falló antes de seguir.', [lento, [...otra, 'principal']])]]);
+      return this._tarjeta(titulo, `${numero}En Modo Atril la app no oye tu Yamaha: marca «Sin errores» solo si todas las notas salieron bien y a tiempo.`, [['Sin errores', () => { this._evidencia(1, null); this._sumar(); }, 'verde'], ['Tuve un error', () => { this._evidencia(0.7, null); this._tarjeta('Vuelve a intentarlo', 'Esta repetición no suma. Mira qué nota falló antes de seguir.', [lento, [...otra, 'principal']]); }]]);
     }
 
     _sumar(texto = '') {

@@ -1,0 +1,105 @@
+PianoStudio.etapa(8, 'Acordes y armonía inicial', 'Construir tríadas, leer cifrados y entender por qué un acorde lleva a otro.', (L) => {
+  L('triada_mayor', 'La tríada', {
+    dia: 20, comp: 'triadas arpegios', por: 'Tres notas bastan para acompañar miles de canciones.',
+    sec: [
+      ['Por qué terceras apiladas', 'Un [[acorde]] de tríada es fundamental, tercera y quinta. Las tres aparecen pronto en la serie armónica: una de las razones por las que se funden tan bien.'],
+      ['Se reconoce por las letras', 'Escribe letras alternas y tienes la tríada: Do-Mi-Sol, Re-Fa-La. Después ajusta las alteraciones hasta que los semitonos den 4+3. Re mayor necesita Fa♯.'],
+      ['Duplicar y repartir', 'Un acorde de Do puede tener tres Do y un Mi, o estar repartido en cuatro octavas. Sigue siendo Do mientras las notas sean Do, Mi y Sol.'],
+    ],
+    patron: 'Mayor = 4 + 3 semitonos. En el pentagrama: tres líneas seguidas o tres espacios seguidos.',
+    matiz: [['excepcion', 'Existen acordes sin tercera (quinta sola, *power chord*) y acordes apilados por cuartas. No son tríadas, pero son música muy real.']],
+    oye: [['Nota a nota y juntas', 'C4 E4 G4 C4+E4+G4:3'], ['Cerrado y abierto', 'C4+E4+G4:2 C3+G3+E4+C5:3']],
+    explora: 'Mueve la misma forma de mano por las blancas. ¿Todas suenan mayores?',
+    guia: [['acorde_construir', { tipos: [''], nivel: 0 }], ['acorde_ver', { tipos: ['', 'm'], nivel: 0 }]], sola: [['acorde_construir', { tipos: [''], nivel: 2 }], ['acorde_ver', { tipos: ['', 'm'], nivel: 1 }]],
+    piano: 'Toca las seis tríadas mayores Do, Fa, Sol, Re, La y Mi. Agrúpalas por su forma: ¿dónde cae la negra?',
+    usa: { ejercicio: 'ejercicio_triadas', texto: 'Tríadas en ambas manos.' },
+    q: [['Do-Mi-Sol-Do-Mi es un acorde de…', ['Cinco notas distintas', 'Do mayor con notas duplicadas', 'Mi menor'], 1, 'Solo hay tres nombres.'], ['¿Qué tecla convierte Re-Fa-La en Re mayor?', ['Re♯', 'Fa♯', 'La♯'], 1, 'La tercera mayor.']],
+  });
+  L('triada_menor', 'Mayor y menor con tus propios oídos', {
+    dia: 21, comp: 'triadas acordes_oido', por: 'Un semitono cambia el clima entero.',
+    sec: [
+      ['Solo se mueve la tercera', 'Mayor: 4+3. Menor: 3+4. La quinta mide 7 en ambos. Por eso, al pasar de uno a otro, solo se mueve el dedo del medio.'],
+      ['Escuchar por dentro', 'Al oír un acorde, intenta cantar la nota de en medio. Si la aíslas, el tipo se decide solo.'],
+    ],
+    patron: 'Misma fundamental y misma quinta. La tercera decide.',
+    matiz: [['contexto', 'Un acorde menor dentro de una canción mayor no la «vuelve triste»: le da matices.']],
+    oye: [['La mayor, La menor', 'A3+C#4+E4:2 A3+C4+E4:2'], ['Solo las terceras', 'A3:1 C#4:2 A3:1 C4:2']],
+    explora: 'Toca un acorde y mueve solo la tercera, ida y vuelta, con los ojos cerrados.',
+    guia: [['acorde_construir', { tipos: ['', 'm'], nivel: 0 }, 'triadas'], ['acorde_oido', { tipos: ['', 'm'] }, 'acordes_oido']], sola: [['acorde_construir', { tipos: ['', 'm'], nivel: 2 }, 'triadas'], ['acorde_oido', { tipos: ['', 'm'] }, 'acordes_oido']],
+    piano: 'Tríadas sobre las siete blancas: di «mayor» o «menor» antes de comprobar. Una no será ninguna de las dos.',
+    usa: { ejercicio: 'ejercicio_mayor_menor', texto: 'Alterna los dos colores.' },
+    q: [['Fa-La♭-Do es…', ['Fa mayor', 'Fa menor', 'La♭ mayor'], 1, '3 + 4 semitonos.'], ['Al pasar de mayor a menor, la quinta…', ['Baja', 'Sube', 'No cambia'], 2, 'Sigue a 7 semitonos.']],
+  });
+  L('dim_aug', 'Disminuido, aumentado y los acordes de la escala', {
+    comp: 'triadas acordes_oido funciones', meta: 'Conocer los cuatro tipos de tríada y saber cuáles nacen de cada escala.',
+    por: 'Al construir un acorde sobre cada nota de la escala obtienes el vocabulario de una tonalidad completa.',
+    sec: [
+      ['Los otros dos', '**Disminuida**: 3+3, quinta disminuida; suena encogida y quiere cerrarse. **Aumentada**: 4+4, quinta aumentada; suena suspendida y quiere abrirse. Ninguna tiene quinta justa: por eso no descansan.'],
+      ['Armonizar la escala', 'Pon una tríada sobre cada grado usando **solo** notas de la escala. En cualquier tonalidad mayor sale lo mismo: I mayor, ii menor, iii menor, IV mayor, V mayor, vi menor, vii° disminuida.'],
+      ['Números romanos', 'Mayúscula: mayor. Minúscula: menor. °: disminuida. +: aumentada. Sirven para hablar de armonía en cualquier tonalidad: ii-V-I dice lo mismo en Do que en La♭.'],
+      ['En menor', 'Con la escala natural: i, ii°, III, iv, v, VI, VII. Al subir la sensible, el v se vuelve **V mayor** y aparece un vii° sobre ella. Se usan las dos versiones.'],
+    ],
+    patron: 'Escala mayor: M m m M M m dim. Tres mayores (I, IV, V), tres menores (ii, iii, vi) y una disminuida.',
+    matiz: [['convencion', 'Algunos libros usan siempre mayúsculas y deducen el tipo por la escala. Aquí usamos mayúsculas y minúsculas.'], ['excepcion', 'La tríada aumentada no aparece en la escala mayor; sí en la menor armónica, sobre el III.']],
+    escena: { tipo: 'teclado', marcas: [71, 74, 77] }, pruebas: [{ rotulo: 'I: Do mayor', marcas: [60, 64, 67] }, { rotulo: 'ii: Re menor', marcas: [62, 65, 69] }, { rotulo: 'vii°: Si disminuido', marcas: [71, 74, 77] }, { rotulo: 'Do aumentado', marcas: [60, 64, 68] }],
+    oye: [['Los cuatro tipos', 'C4+E4+G4:2 C4+Eb4+G4:2 C4+Eb4+Gb4:2 C4+E4+G#4:2'], ['La escala armonizada', 'C4+E4+G4 D4+F4+A4 E4+G4+B4 F4+A4+C5 G4+B4+D5 A4+C5+E5 B4+D5+F5 C5+E5+G5:2', 80]],
+    explora: 'Sigue la escala armonizada diciendo «mayor, menor, menor…» antes de oír cada una.',
+    guia: [['acorde_ver', { tipos: ['', 'm', 'dim', 'aug'], nivel: 0 }, 'triadas'], ['grado_acorde', { nivel: 0 }, 'funciones'], ['acorde_oido', { tipos: ['', 'm', 'dim'] }, 'acordes_oido']], sola: [['acorde_construir', { tipos: ['', 'm', 'dim', 'aug'], nivel: 1 }, 'triadas'], ['grado_acorde', { nivel: 2 }, 'funciones'], ['acorde_oido', { tipos: ['', 'm', 'dim', 'aug'] }, 'acordes_oido']],
+    piano: 'Toca la escala armonizada de Do con la derecha. Luego la de Sol, sin olvidar Fa♯.',
+    q: [['¿Qué tipo de acorde hay sobre el sexto grado de una escala mayor?', ['Mayor', 'Menor', 'Disminuido'], 1, 'vi: en Do, La menor.'], ['Si-Re-Fa es…', ['Menor', 'Disminuida', 'Aumentada'], 1, '3 + 3 semitonos.'], ['¿Por qué ni la disminuida ni la aumentada descansan?', ['Porque son más fuertes', 'Porque les falta la quinta justa', 'Porque tienen cuatro notas'], 1, 'La quinta justa da estabilidad.']],
+  });
+  L('inversiones', 'Inversiones', {
+    dia: 22, comp: 'inversiones', por: 'Sin inversiones la mano salta todo el tiempo. Con ellas apenas se mueve.',
+    sec: [
+      ['El bajo manda', 'La inversión la decide **la nota más grave que suena**, no la forma de la mano derecha. Si la izquierda toca Mi y la derecha Do-Mi-Sol, el conjunto es Do en primera inversión.'],
+      ['Tres caracteres', 'Fundamental: firme. Primera inversión: ligera, de paso. Segunda inversión: inestable; en estilo clásico suele preparar la dominante.'],
+      ['Reconocerlas en el papel', 'En posición cerrada hay un hueco de **cuarta**. La nota de **arriba** de esa cuarta es la fundamental.'],
+      ['Cómo se escriben', 'En canciones: C/E, «Do con bajo en Mi». En armonía clásica: 6 para la primera y 6/4 para la segunda.'],
+    ],
+    patron: 'Encuentra la cuarta: su nota superior es la fundamental. Sin cuarta (solo terceras), ya está en posición fundamental.',
+    matiz: [['contexto', 'C/D no es una inversión: Re no pertenece a Do. Es un acorde con otro bajo.']],
+    oye: [['Las tres posiciones', 'C4+E4+G4:2 E4+G4+C5:2 G4+C5+E5:2'], ['Do-Fa-Sol-Do saltando y por cercanía', 'C4+E4+G4:1 F4+A4+C5:1 G4+B4+D5:1 C4+E4+G4:2 .:1 C4+E4+G4:1 C4+F4+A4:1 B3+D4+G4:1 C4+E4+G4:2']],
+    explora: 'Mira qué nota se queda quieta entre un acorde y el siguiente en el segundo ejemplo.',
+    guia: [['inversion', { nivel: 0 }], ['acorde_construir', { tipos: [''], nivel: 0, inversiones: [1] }]], sola: [['inversion', {}], ['acorde_construir', { tipos: ['', 'm'], nivel: 1, inversiones: [0, 1, 2] }]],
+    piano: 'Une Do, Fa, Sol y Do sin mover la mano más de una tecla por dedo.',
+    usa: { ejercicio: 'ejercicio_inversiones', texto: 'Las tres posiciones en cadena.' },
+    q: [['Derecha Do-Mi-Sol, izquierda Sol. ¿Qué inversión es?', ['Fundamental', 'Primera', 'Segunda'], 2, 'La quinta está en el bajo.'], ['En Sol-Do-Mi, ¿cuál es la fundamental?', ['Sol', 'Do', 'Mi'], 1, 'La nota de arriba de la cuarta Sol–Do.']],
+  });
+  L('cifrado', 'Cifrado americano, sus y add', {
+    comp: 'cifrado', meta: 'Leer los símbolos de una canción y convertirlos en teclas.',
+    por: 'La mayoría de las canciones se comparten como letra y acordes. Este es su alfabeto.',
+    sec: [
+      ['Lo básico', '**C** es Do mayor. **Cm** (o C−) es Do menor. **Cdim** o C° es disminuido. **Caug** o C+ es aumentado. La letra sola siempre es mayor.'],
+      ['Suspendidos', 'En **sus4** la cuarta reemplaza a la tercera: Do-Fa-Sol. En **sus2**, la segunda: Do-Re-Sol. Al no haber tercera, no son mayores ni menores. Suelen resolver, pero muchas canciones los dejan flotando.'],
+      ['Añadidos', '**C6** suma la sexta mayor: Do-Mi-Sol-La. **Cadd9** suma la novena sin séptima: Do-Mi-Sol-Re. «Add» significa «agrega y no quites nada».'],
+      ['Barra', '**G/B**: acorde de Sol con Si en el bajo. Lo de la izquierda es el acorde; lo de la derecha, la nota más grave.'],
+    ],
+    patron: 'Letra = fundamental. Símbolo = tipo. Número = nota que se agrega o reemplaza, contada desde la fundamental.',
+    matiz: [['excepcion', 'C6 y Am7 tienen las mismas notas. El bajo y el contexto deciden el nombre.'], ['convencion', 'No hay una norma única: verás CM7, Cmaj7 y CΔ para lo mismo.']],
+    escena: { tipo: 'teclado', marcas: [60, 65, 67] }, pruebas: [{ rotulo: 'Csus4', marcas: [60, 65, 67] }, { rotulo: 'C', marcas: [60, 64, 67] }, { rotulo: 'Csus2', marcas: [60, 62, 67] }, { rotulo: 'Cadd9', marcas: [60, 64, 67, 74] }, { rotulo: 'C6', marcas: [60, 64, 67, 69] }],
+    oye: [['Sus4 que resuelve', 'C3+C4+F4+G4:3 C3+C4+E4+G4:3'], ['Sus2 y add9', 'C3+C4+D4+G4:3 C3+E4+G4+D5:3']],
+    explora: 'Deja sonar Csus4 hasta que tu mano quiera bajar el dedo a Mi. Luego no lo bajes: así suena la espera.',
+    guia: [['cifrado', { tipos: ['', 'm'], nivel: 0 }], ['cifrado', { tipos: ['sus2', 'sus4'], nivel: 0 }]], sola: [['cifrado', { tipos: ['', 'm', 'dim', 'sus2', 'sus4', 'add9', '6'], nivel: 1 }]],
+    piano: 'Busca los acordes escritos de una canción que te guste. Toca cada fundamental en la izquierda y el acorde en la derecha.',
+    q: [['¿Qué falta en un acorde sus?', ['La fundamental', 'La tercera', 'La quinta'], 1, 'La reemplaza la 2 o la 4.'], ['D/F♯ significa…', ['Re y Fa♯ a la vez, sin más', 'Re mayor con Fa♯ en el bajo', 'Fa♯ mayor con bajo en Re'], 1, 'Primera inversión de Re.'], ['Am sin más símbolo es…', ['La mayor', 'La menor', 'La aumentado'], 1, 'La «m» minúscula.']],
+  });
+  L('funciones', 'Funciones y cadencias', {
+    comp: 'funciones', meta: 'Entender por qué unos acordes piden otros y cómo terminan las frases.',
+    por: 'La armonía tonal se comporta como la gramática: hay sujeto, verbo y punto final.',
+    sec: [
+      ['Tres funciones', '**Tónica** (I, vi, a veces iii): reposo. **Subdominante** o predominante (IV, ii): salir, preparar. **Dominante** (V, vii°): tensión que pide volver. La [[funcion]] describe **qué hace** un acorde, no solo qué notas tiene.'],
+      ['Por qué el V tira', 'Contiene la sensible, que quiere subir. Si le agregas séptima (V7), también tiene el cuarto grado, que quiere bajar al tercero. Dos imanes a la vez.'],
+      ['Los finales', 'Una [[cadencia]] es una puntuación. **Auténtica** V–I: punto final. **Plagal** IV–I: un «amén». **Semicadencia** …–V: coma. **Rota** V–vi: ibas a casa y abriste otra puerta.'],
+      ['El camino típico', 'T → S → D → T: por ejemplo I–IV–V–I o I–ii–V–I. Muchísima música sigue ese viaje, a veces en dos compases y a veces en cinco minutos.'],
+    ],
+    patron: 'Reposo, salida, tensión, regreso.',
+    matiz: [['estilo', 'En rock, pop y blues el V baja muchas veces al IV. En armonía clásica es raro. No es un error: es otra gramática.'], ['simplificacion', 'El iii es ambiguo: comparte notas con el I y con el V. El contexto decide.']],
+    escena: { tipo: 'teclado', marcas: [67, 71, 74, 77] }, pruebas: [{ rotulo: 'I: tónica', marcas: [60, 64, 67] }, { rotulo: 'IV: subdominante', marcas: [65, 69, 72] }, { rotulo: 'V7: dominante', marcas: [67, 71, 74, 77] }],
+    oye: [['Auténtica', 'C3+C4+E4+G4:2 F3+C4+F4+A4:2 G3+B3+D4+G4:2 C3+C4+E4+G4:3'], ['Plagal', 'C3+C4+E4+G4:2 F3+C4+F4+A4:2 C3+C4+E4+G4:3'], ['Semicadencia', 'C3+C4+E4+G4:2 F3+C4+F4+A4:2 G3+B3+D4+G4:3'], ['Rota', 'C3+C4+E4+G4:2 F3+C4+F4+A4:2 G3+B3+D4+G4:2 A3+C4+E4+A4:3']],
+    explora: 'Oye las cuatro y pon a cada una un signo: punto, coma, puntos suspensivos o «amén».',
+    guia: [['funcion', { nivel: 0 }], ['cadencia_oido', {}]], sola: [['funcion', { nivel: 1 }], ['grado_acorde', { nivel: 2 }], ['cadencia_oido', {}]],
+    piano: 'Toca I–IV–V–I en Do y en Sol. Después cambia el último acorde por vi.',
+    usa: { obra: 'estudio_cuatro_acordes', texto: 'Di la función de cada compás en voz alta.' },
+    q: [['V–vi es una cadencia…', ['Auténtica', 'Rota', 'Plagal'], 1, 'La tónica esperada no llega.'], ['¿Qué hace que el V tire al I?', ['Su volumen', 'Que contiene la sensible', 'Que es mayor'], 1, 'Está a un semitono de la tónica.'], ['Termina un verso en V y queda en el aire. Es una…', ['Semicadencia', 'Cadencia plagal', 'Modulación'], 0, 'Como una coma.']],
+  });
+});

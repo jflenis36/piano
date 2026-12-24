@@ -1,0 +1,65 @@
+PianoStudio.etapa(10, 'Independencia de manos', 'Que cada mano tenga su ritmo, su volumen y su propia voz.', (L) => {
+  L('melodia_acompanamiento', 'Melodía y acompañamiento', {
+    comp: 'expresion acompanamiento', meta: 'Hacer que una mano cante mientras la otra sostiene.',
+    por: 'Es la textura más habitual del piano y lo primero que distingue a quien toca notas de quien hace música.',
+    sec: [
+      ['Dos volúmenes', 'La melodía por delante, el acompañamiento un paso atrás. No hay una proporción exacta; si puedes cantar la melodía encima de tu propio sonido, el balance es bueno.'],
+      ['Cómo entrenarlo', 'Toca la melodía normal y el acompañamiento «en el aire», apenas rozando. Después deja que suene lo mínimo. El contraste exagerado enseña más que la corrección pequeña.'],
+      ['Dentro de una mano', 'También en un acorde la nota de arriba suele cantar. Inclina levemente el peso hacia el dedo que lleva la melodía; no lo golpees.'],
+      ['Con tu teclado', 'El PSR-E383 responde a la velocidad de la tecla. Si todo te sale igual de fuerte, revisa la sensibilidad en FUNCTION (Touch Response).'],
+    ],
+    patron: 'Melodía > bajo > relleno. Es un punto de partida para casi cualquier canción.',
+    matiz: [['excepcion', 'En una fuga ninguna mano acompaña: las voces se turnan el primer plano.']],
+    escena: { tipo: 'postura' }, pruebas: [],
+    oye: [['Todo igual', 'C3!+E4!:1 G3!:1 E3!+G4!:1 G3!:1 F3!+A4!:1 C4!:1 G3!+G4!:2', 84], ['Con balance', 'C3?+E4!:1 G3?:1 E3?+G4!:1 G3?:1 F3?+A4!:1 C4?:1 G3?+G4!:2', 84]],
+    explora: 'Oye las dos versiones: las notas son idénticas.',
+    guia: [['dinamica_oido', {}], ['signo', { grupo: 'expresion' }]], sola: [['dinamica_oido', {}], ['concepto']],
+    piano: 'Toca «Marea»: primera vuelta, izquierda en el aire; segunda, muy suave; tercera, normal.',
+    usa: { obra: 'estudio_marea', texto: 'La melodía canta; el bajo respira.' },
+    q: [['Tu acompañamiento tapa la melodía. ¿Qué pruebas primero?', ['Subir la melodía al máximo', 'Bajar el acompañamiento exagerando la diferencia', 'Quitar la melodía'], 1, 'Exagerar enseña al cuerpo la diferencia.'], ['¿Siempre hay una melodía principal?', ['Sí', 'No: en la polifonía las voces se turnan', 'Solo en Bach'], 1, 'Depende de la textura.'], ['En un acorde, la melodía suele estar…', ['En la nota superior', 'En la más grave', 'En todas'], 0, 'Aunque no siempre: a veces está en medio.']],
+  });
+  L('polirritmia', 'Polirritmia: dos contra tres', {
+    comp: 'polirritmia', meta: 'Tocar 2 contra 3 y entender 3 contra 4.',
+    por: 'Aparece en Chopin, en el jazz y en la música africana y latina. Parece imposible hasta que se ve como **un solo ritmo**.',
+    sec: [
+      ['Qué es', '[[polirritmia|Polirritmia]]: dos divisiones distintas del mismo tiempo, a la vez. En 2:3 una mano toca dos golpes iguales mientras la otra toca tres.'],
+      ['El mínimo común', '2 y 3 caben en 6. Numera de 1 a 6: la mano de tres cae en 1, 3 y 5; la de dos, en 1 y 4. El resultado es: **juntas – derecha – izquierda – derecha**.'],
+      ['Una frase para sentirlo', 'Dilo como «TAA, ta, ta, taa»: largo, corto, corto, largo. No pienses en dos ritmos, piensa en uno que se reparte.'],
+      ['3 contra 4', 'Caben en 12: la mano de tres cae en 1, 5 y 9; la de cuatro, en 1, 4, 7 y 10. Empieza muy lento, aplaudiendo sobre las piernas.'],
+    ],
+    patron: 'Busca el mínimo común múltiplo, marca los golpes de cada mano y léelos como una sola línea.',
+    matiz: [['simplificacion', 'Contar sirve para aprenderlo. A velocidad real cada mano debe sentir su propia línea fluida.'], ['contexto', 'Polirritmia no es polimetría: en la segunda conviven compases de distinta longitud que se van desfasando.']],
+    escena: { tipo: 'ritmo' }, pruebas: [],
+    oye: [['2 contra 3, lento', 'C4+G4:.667 G4:.333 C4:.333 G4:.667 C4+G4:.667 G4:.333 C4:.333 G4:.667 C4+G4:.667 G4:.333 C4:.333 G4:.667 C4+G4:2', 50], ['3 contra 4, lento', 'C4+G4:.75 G4:.25 C4:.5 G4:.5 C4:.25 G4:.75 C4+G4:.75 G4:.25 C4:.5 G4:.5 C4:.25 G4:.75 C4+G4:2', 50]],
+    explora: 'Golpea la mesa: izquierda en 1 y 4, derecha en 1, 3 y 5, contando hasta seis.',
+    guia: [['polirritmia_oido', {}], ['concepto']], sola: [['polirritmia_oido', {}], ['concepto']],
+    piano: 'Izquierda Do en dos, derecha Sol en tres. Cuando salga, cambia de mano.',
+    usa: { ejercicio: 'ejercicio_independencia_corcheas', texto: 'Primero, corcheas contra negras muy firmes.' },
+    q: [
+      ['En 2 contra 3, ¿cuántas divisiones comunes usas para contar?', ['5', '6', '9'], 1, 'El mínimo común múltiplo.'],
+      ['Contando hasta 6, la mano que toca dos cae en…', ['1 y 3', '1 y 4', '2 y 5'], 1, 'Cada tres divisiones.'],
+      ['Contando hasta 6, la mano que toca tres cae en…', ['1, 3 y 5', '1, 2 y 3', '2, 4 y 6'], 0, 'Cada dos divisiones.'],
+      ['¿Cuántas veces coinciden las manos en cada ciclo de 3 contra 4?', ['Una', 'Tres', 'Cuatro'], 0, 'Solo al principio.'],
+      ['Al subir la velocidad conviene…', ['Seguir contando hasta 6', 'Sentir cada mano como una línea fluida', 'Quitar el pulso'], 1, 'Contar es el andamio.'],
+      ['¿Cuántas divisiones comunes necesita 3 contra 4?', ['7', '12', '24'], 1, '3 × 4, porque no tienen divisores comunes.'],
+    ],
+  });
+  L('polifonia', 'Polifonía: varias voces a la vez', {
+    comp: 'analisis errores_oido', meta: 'Oír y leer dos melodías simultáneas.',
+    por: 'Es el entrenamiento más completo que existe para oído, dedos y cabeza.',
+    sec: [
+      ['Texturas', '**Monofonía**: una sola línea. **Homofonía**: melodía con acordes. [[polifonia|Polifonía]]: varias melodías con la misma importancia. La mayoría de las piezas mezclan texturas.'],
+      ['Cómo se escribe', 'En un mismo pentagrama, las plicas hacia arriba son la voz superior y las que van hacia abajo, la inferior. Cada voz completa **su propio** compás, con sus silencios.'],
+      ['Imitación', 'Una voz presenta una idea y otra la repite después. En un **canon** la copia es estricta. En una **invención** o una **fuga** la idea entra, se transforma y conversa.'],
+      ['Cómo se estudia', 'Voz por voz, cantada. Luego dos: toca una y canta la otra. Al final, tócalas todas eligiendo cuál escuchas. La atención cambia el sonido.'],
+    ],
+    patron: 'Sigue una voz con el oído de principio a fin, como a una persona entre la gente.',
+    matiz: [['contexto', 'La mano que sostiene una nota larga mientras otro dedo se mueve necesita independencia **dentro** de la mano. Sin tensión: si duele, para.']],
+    escena: { tipo: 'pentagrama' }, pruebas: [],
+    oye: [['Una idea y luego un canon', 'C4 D4 E4 C4 E4 F4 G4:2 .:1 C4 D4 E4+C3 C4+D3 E4+E3 F4+C3 G4+E3 F3 G4+G3:2', 100]],
+    explora: 'Escucha el canon dos veces: la primera sigue la voz aguda y la segunda, la grave.',
+    guia: [['error_oido', {}, 'errores_oido'], ['concepto', {}, 'analisis']], sola: [['error_oido', {}, 'errores_oido'], ['concepto', {}, 'analisis']],
+    piano: 'Toca Do-Re-Mi-Do con la derecha. Dos pulsos después entra la izquierda con lo mismo.',
+    q: [['Varias melodías con igual importancia:', ['Homofonía', 'Polifonía', 'Monofonía'], 1, 'Ninguna acompaña.'], ['En un pentagrama con dos voces, las plicas hacia abajo son…', ['La voz inferior', 'Notas más cortas', 'La mano izquierda siempre'], 0, 'Las de arriba, la voz superior.'], ['Un canon es…', ['Una imitación estricta que entra más tarde', 'Un acorde de tres notas', 'Una repetición más suave'], 0, 'La segunda voz copia a la primera.']],
+  });
+});

@@ -88,11 +88,15 @@
 
     // Seno puro, para comparar frecuencias sin timbre.
     tocarPuro(midi, inicio, duracion) {
+      this.tocarHz(PS.notas.frecuencia(midi), inicio, duracion);
+    }
+
+    tocarHz(hz, inicio, duracion) {
       const o = this.ctx.createOscillator();
       const v = this.ctx.createGain();
-      o.frequency.value = PS.notas.frecuencia(midi);
+      o.frequency.value = hz;
       v.gain.setValueAtTime(0, inicio);
-      v.gain.linearRampToValueAtTime(0.22, inicio + 0.03);
+      v.gain.linearRampToValueAtTime(0.18, inicio + 0.03);
       v.gain.setTargetAtTime(0, inicio + duracion - 0.3, 0.08);
       o.connect(v).connect(this.salida);
       o.start(inicio);

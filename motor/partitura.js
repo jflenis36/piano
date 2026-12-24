@@ -34,7 +34,12 @@
 
   // Agrupa las notas de una mano en una o dos voces: las que siguen sonando bajo otras van aparte.
   function separarVoces(notas) {
-    const red = (x) => Math.round(x / PASO) * PASO;
+    // Redondea a fusas, salvo que un tercio de pulso (tresillo de corcheas) quede más cerca.
+    const red = (x) => {
+      const fusa = Math.round(x / PASO) * PASO;
+      const tercio = Math.round(x * 3) / 3;
+      return Math.abs(x - tercio) < Math.abs(x - fusa) - 1e-3 && Math.abs(x - tercio) < 0.02 ? tercio : fusa;
+    };
     const grupos = new Map();
     for (const n of notas) {
       const ini = red(n.inicio);
@@ -74,7 +79,7 @@
       this.puntos = [];
     }
 
-    // opciones: { manos: {L, R}, escala, cursor }
+    // opciones: { manos: {L, R}, escala, cursor }. Con cartucho.solo ('L' o 'R') dibuja un solo pentagrama.
     dibujar(cartucho, { manos = { L: true, R: true }, escala = 1, cursor = true } = {}) {
       this.puntos = [];
       this.sistemas = [];
@@ -124,9 +129,9 @@
         const altaL = Math.max(60, ...deAqui.filter((n) => n.mano === 'L').map((n) => n.midi));
         const entre = 78 + (60 - bajaR) * 2.6 + (altaL - 60) * 2.6;
         const bajaL = Math.min(43, ...deAqui.filter((n) => n.mano === 'L').map((n) => n.midi));
-        const yR = arriba - 14;
+        const yR = arriba - 14 + (cartucho.solo === 'L' ? (altaL - 60) * 2.6 + 6 : 0);
         const yL = yR + entre;
-        const alto = yL + 104 + (43 - bajaL) * 3;
+        const alto = cartucho.solo ? yR + 128 + (cartucho.solo === 'R' ? (60 - bajaR) * 2.6 : (43 - bajaL) * 3) : yL + 104 + (43 - bajaL) * 3;
         const render = new VF.Renderer(caja, VF.Renderer.Backends.SVG);
         render.resize(ancho * escala, alto * escala);
         const ctx = render.getContext();
@@ -142,7 +147,7 @@
         for (const [j, i] of indices.entries()) {
           const c = mapa[i];
           const w = pesos[i] * factor + (j ? 0 : cabeza - 20);
-          const pent = { R: new VF.Stave(x, yR, w), L: new VF.Stave(x, yL, w) };
+          const pent = { R: new VF.Stave(x, yR, w), L: new VF.Stave(x, cartucho.solo ? yR : yL, w) };
           for (const [mano, s] of Object.entries(pent)) {
             s.setStyle({ strokeStyle: TENUE, fillStyle: TINTA });
             if (!j) s.addClef(mano === 'R' ? 'treble' : 'bass').addKeySignature(tono);
@@ -153,19 +158,19 @@
           const x0 = Math.max(pent.R.getNoteStartX(), pent.L.getNoteStartX());
           pent.R.setNoteStartX(x0);
           pent.L.setNoteStartX(x0);
-          pent.R.setContext(ctx).draw();
-          pent.L.setContext(ctx).draw();
-          if (!j) for (const t of ['BRACE', 'SINGLE_LEFT']) {
+          if (cartucho.solo !== 'L') pent.R.setContext(ctx).draw();
+          if (cartucho.solo !== 'R') pent.L.setContext(ctx).draw();
+          if (!j && !cartucho.solo) for (const t of ['BRACE', 'SINGLE_LEFT']) {
             const con = new VF.StaveConnector(pent.R, pent.L).setType(VF.StaveConnector.type[t]).setContext(ctx);
             con.setStyle?.({ fillStyle: TINTA, strokeStyle: TINTA });
             con.draw();
           }
-          new VF.StaveConnector(pent.R, pent.L).setType(i === mapa.length - 1 ? VF.StaveConnector.type.BOLD_DOUBLE_RIGHT : VF.StaveConnector.type.SINGLE_RIGHT).setContext(ctx).draw();
+          if (!cartucho.solo) new VF.StaveConnector(pent.R, pent.L).setType(i === mapa.length - 1 ? VF.StaveConnector.type.BOLD_DOUBLE_RIGHT : VF.StaveConnector.type.SINGLE_RIGHT).setContext(ctx).draw();
 
           const formateador = new VF.Formatter();
           const todas = [];
           const dibujos = [];
-          for (const mano of ['R', 'L']) {
+          for (const mano of cartucho.solo ? [cartucho.solo] : ['R', 'L']) {
             const hechas = this._compas(VF, voces[mano], c, mano, tono, manos[mano], abiertas, r);
             const vs = hechas.map((h) => new VF.Voice({ num_beats: c.tipo[0], beat_value: c.tipo[1] }).setMode(VF.Voice.Mode.SOFT).addTickables(h.figuras));
             vs.forEach((v) => v.setStave(pent[mano]));
@@ -183,6 +188,7 @@
             });
             v.draw(ctx, s);
             barras.forEach((b) => b.setStyle({ fillStyle: color, strokeStyle: color }).setContext(ctx).draw());
+            for (const tr of h.tresillos || []) tr.setContext(ctx).draw();
             for (const [a, b] of h.ligaduras) {
               const misma = a && a.renglon === r;
               const lig = new VF.StaveTie({
@@ -243,10 +249,44 @@
           if (puntillos && f instanceof VF.StaveNote) VF.Dot.buildAndAttach([f], { all: true });
           figuras.push(f);
         });
+        const tresillos = [];
+        // Tresillo de corcheas: un pulso cuyas notas caen en tercios y no se salen de él.
+        const esTercio = (y) => Math.abs(y * 3 - Math.round(y * 3)) < 0.01 && Math.abs(y - Math.round(y)) > 0.01;
+        const pulsoDeTres = (p) => {
+          const ns = v.filter((y) => y.ini >= p - E && y.ini < p + 1 - 0.01);
+          return ns.some((y) => esTercio(y.ini)) && ns.every((y) => Math.abs(y.ini * 3 - Math.round(y.ini * 3)) < 0.01 && y.fin <= p + 1 + 0.01) ? ns : null;
+        };
+        const figuraDe = (x, d) => {
+          const orden = [...x.notas].sort((p, q) => p.midi - q.midi);
+          const f = new VF.StaveNote({ keys: orden.map((n) => { const e = escritura(n, tono); return `${e.nota.toLowerCase()}/${e.octava}`; }), duration: d, clef: clave, ...(plica ? { stem_direction: plica } : { auto_stem: true }) });
+          f.setStyle(estilo);
+          f.setLedgerLineStyle({ strokeStyle: TENUE, lineWidth: 1.4 });
+          return f;
+        };
         let t = c.inicio;
         for (const x of v) {
           const a = Math.max(x.ini, c.inicio);
           const z = Math.min(x.fin, fin);
+          if (a < t - E) continue; // ya dibujada dentro de un tresillo
+          const p = Math.floor(a + 0.01);
+          const tres = p >= t - E && x.ini >= c.inicio - E && pulsoDeTres(p);
+          if (tres) {
+            if (p > t + E) silencio(p - t);
+            const grupo = [];
+            for (let k = 0; k < 3;) {
+              const y = tres.find((o) => Math.abs(o.ini - p - k / 3) < 0.01);
+              const largo = y ? Math.max(1, Math.min(3 - k, Math.round((y.fin - y.ini) * 3))) : 1;
+              const f = y ? figuraDe(y, largo === 2 ? 'q' : '8') : new VF.StaveNote({ keys: [centro], duration: '8r', clef: clave });
+              if (!y) f.setStyle({ fillStyle: TENUE, strokeStyle: TENUE });
+              else puntos.push({ pos: y.ini, figura: f });
+              grupo.push(f);
+              k += largo;
+            }
+            figuras.push(...grupo);
+            tresillos.push(new VF.Tuplet(grupo, { num_notes: 3, notes_occupied: 2 }));
+            t = p + 1;
+            continue;
+          }
           if (a > t + E) silencio(a - t);
           const orden = [...x.notas].sort((p, q) => p.midi - q.midi);
           const claves = orden.map((n) => { const e = escritura(n, tono); return `${e.nota.toLowerCase()}/${e.octava}`; });
@@ -269,7 +309,7 @@
           t = z;
         }
         if (t < fin - E) silencio(fin - t);
-        return { figuras, ligaduras, puntos, plica };
+        return { figuras, ligaduras, puntos, plica, tresillos };
       });
     }
 

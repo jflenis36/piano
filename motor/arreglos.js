@@ -27,8 +27,14 @@
     const bajo = mapa.flatMap((c) => {
       const ns = izquierda.filter((n) => n.inicio >= c.inicio && n.inicio < c.inicio + c.duracion);
       if (!ns.length) return [];
-      const n = copia(grave(ns));
-      return [{ ...n, duracion: Math.max(n.duracion, c.inicio + c.duracion - n.inicio) }];
+      const cierre = c.inicio + c.duracion;
+      const medio = c.inicio + c.duracion / 2;
+      // Un solo bajo por compás, salvo que la armonía cambie a la mitad: sostenerlo contradiría el acorde nuevo.
+      const [x, y] = [PS.acordeEn(notas, c.inicio, medio), PS.acordeEn(notas, medio, cierre)];
+      const segunda = x && y && x.raiz !== y.raiz ? ns.filter((n) => n.inicio >= medio - 0.01) : [];
+      const primera = segunda.length ? ns.filter((n) => n.inicio < medio - 0.01) : ns;
+      const uno = (l, hasta) => { const n = copia(grave(l)); return { ...n, duracion: segunda.length ? hasta - n.inicio : Math.max(n.duracion, hasta - n.inicio) }; };
+      return [...(primera.length ? [uno(primera, segunda.length ? medio : cierre)] : []), ...(segunda.length ? [uno(segunda, cierre)] : [])];
     });
     const extremos = porInicio(izquierda).flatMap((ns) => (ns.length > 1 ? [grave(ns), aguda(ns)] : ns)).map(copia);
     return [

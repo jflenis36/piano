@@ -4,14 +4,19 @@ App para aprender piano con un Yamaha PSR-E383. Funciona por completo en el nave
 
 Para usarla, abre https://jflenis36.github.io/piano/ o el archivo `index.html`. No hay que instalar nada.
 
-- **Mi Ruta** es la pantalla principal: 30 días, cada uno con cinco bloques en orden estricto. Cada bloque tiene una meta; al cumplirla se abre el siguiente, y al cerrar los cinco se abre el día siguiente.
-- **Estudio Libre / Sandbox** reúne todo sin orden: panel, dedos, teoría y 3D, gimnasio y repertorio.
+- **Hoy**: el día de iniciación que toca, los repasos pendientes y la siguiente lección.
+- **Currículo**: 18 etapas y 78 lecciones, cada una en seis pasos: comprender, ver y oír, practicar con ayuda, sin ayuda, llevarlo al piano y comprobar.
+- **Repertorio**: piezas por secciones y manos, importador de `.mid` y análisis.
+- **Estudio Libre**: panel, dedos, laboratorio 3D, gimnasio y cuaderno de ideas.
+- **Progreso**: estado de 57 habilidades, con sus evidencias y lo que falta para dominarlas.
 
 ## Estructura
 
-- `motor/`: el motor base (`PianoStudioEngine`), la ruta guiada (`ruta.js`), las escenas 3D (`escenario.js`) y el Estudio Libre. No contiene lecciones ni canciones.
-- `cartuchos/`: 30 días (`leccion_1.js` a `leccion_30.js`), ejercicios por nivel, estudios originales y canciones.
+- `motor/`: el motor base (`PianoStudioEngine`) y las pantallas. No contiene lecciones ni canciones.
+- `curriculo/`: competencias y lecciones por etapa. Ver `docs/curriculo.md`.
+- `cartuchos/`: los 30 días de iniciación, ejercicios, estudios originales y canciones.
 - `librerias/`: Three.js r159 (3D) y VexFlow 4.2.5 (pentagrama), con sus licencias.
+- `docs/curriculo.md`: etapas, criterios de dominio, repaso, datos y límites.
 - `docs/psr-e383.md`: controles del teclado comprobados con el manual oficial.
 - `pruebas/`: `node --test`.
 

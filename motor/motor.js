@@ -9,12 +9,13 @@
       super();
       this.audio = new PS.Audio();
       this.progreso = new PS.Progreso(almacen);
+      this.aprendizaje = new PS.Aprendizaje(this.progreso, PS.competencias);
       this.teclado = new PS.Teclado(marcoTeclado, {
-        alPulsar: (m, f) => this._pulsar(m, f, !this.tecladoMudo),
+        alPulsar: (m, f) => this._pulsar(m, f, !this.tecladoMudo, 'pantalla'),
         alSoltar: (m) => this._soltar(m),
       });
       this.midi = new PS.Midi({
-        alPulsar: (m, f) => this._pulsar(m, f, false), // el PSR-E383 ya suena por sí mismo
+        alPulsar: (m, f) => this._pulsar(m, f, false, 'midi'), // el PSR-E383 ya suena por sí mismo
         alSoltar: (m) => this._soltar(m),
         alCambiar: (nombres) => this._avisar('midi', { nombres }),
       });
@@ -27,7 +28,7 @@
       this.sonarGuia = true;
       this.manos = { L: true, R: true };
       this.cartucho = null;
-      this.modo = null; // null, 'metronomo' o 'guia'
+      this.modo = null; // null, 'metronomo', 'guia' o 'muestra'
       this._visual = []; // cambios de pantalla pendientes, según el reloj de audio
       this._orden = 0;
       this._practica = { ultima: 0, segundos: 0, notas: 0 };
@@ -38,11 +39,12 @@
       this.dispatchEvent(new CustomEvent(tipo, { detail }));
     }
 
-    async _pulsar(midi, fuerza, sonar) {
+    async _pulsar(midi, fuerza, sonar, origen) {
       const correcta = !!this.evaluador?.pulsar(midi, fuerza, this.posicion());
       this.teclado.marcar(midi, correcta ? 'correcta' : 'libre');
       this._contar(1);
-      this._avisar('nota', { midi, fuerza, correcta });
+      if (this.modo === 'guia') this._origen = this._origen === undefined || this._origen === origen ? origen : 'pantalla';
+      this._avisar('nota', { midi, fuerza, correcta, origen });
       if (!sonar) return;
       this._sonando = (this._sonando || new Set()).add(midi);
       await this.audio.despertar();
@@ -50,6 +52,7 @@
     }
 
     _soltar(midi) {
+      this._avisar('suelta', { midi });
       this._sonando?.delete(midi);
       this.evaluador?.soltar(midi, this.posicion());
       this.audio.liberar(midi);
@@ -122,6 +125,33 @@
       this._avisar('estado', { modo: null });
     }
 
+    // Toca una secuencia corta: { bpm, notas: [{ midi | hz, inicio, duracion, fuerza }], clics }. Ilumina sus teclas si `luz`.
+    async sonar({ bpm, notas = [], clics = [] }, { luz = true, alPosicion } = {}) {
+      this.detener();
+      const turno = this._turno;
+      await this.audio.despertar();
+      if (turno !== this._turno) return 0;
+      const t0 = this.audio.ahora() + 0.08;
+      const s = 60 / bpm;
+      let fin = 0;
+      for (const n of notas) {
+        const [a, d] = [t0 + n.inicio * s, n.duracion * s];
+        fin = Math.max(fin, a + d);
+        if (n.hz) this.audio.tocarHz(n.hz, a, d);
+        else this.audio.tocar(n.midi, n.fuerza ?? 0.62, a, d - 0.02);
+        if (luz && n.midi) {
+          this._enPantalla(a, () => { this.teclado.mostrar(n.midi); this.teclado.marcar(n.midi, 'suena'); alPosicion?.(n.inicio); });
+          this._enPantalla(a + d * 0.92, () => this.teclado.desmarcar(n.midi, 'suena'));
+        }
+      }
+      for (const c of clics) { this.audio.clic(t0 + c.pos * s, c.fuerte); fin = Math.max(fin, t0 + (c.pos + 1) * s); }
+      this.modo = 'muestra';
+      this._enPantalla(fin, () => this.detener());
+      this._avisar('estado', { modo: 'muestra' });
+      this._pintar();
+      return { t0, segundos: fin - t0 };
+    }
+
     async iniciar(modo) {
       const desde = modo === 'guia' ? this.pausa : null;
       this.detener();
@@ -129,6 +159,7 @@
       await this.audio.despertar();
       if (turno !== this._turno) return; // se detuvo o reinició mientras despertaba el audio
       this.modo = modo;
+      this._origen = undefined;
       let inicio = 0;
       if (modo === 'guia') {
         this.tramo = this._tramoActual();
@@ -149,7 +180,7 @@
       this.audio.silenciar();
       this._visual = [];
       cancelAnimationFrame(this._cuadro);
-      for (const midi of this.teclado.teclas.keys()) this.teclado.desmarcar(midi, 'mano-L', 'mano-R');
+      for (const midi of this.teclado.teclas.keys()) this.teclado.desmarcar(midi, 'mano-L', 'mano-R', 'suena');
       const evaluador = this.evaluador;
       this.evaluador = null;
       this.modo = null;
@@ -159,7 +190,7 @@
         this.progreso.registrarResultado(this.cartucho.id, resultado.precision);
         this._avisar('progreso');
       }
-      if (completa || (resultado && !enPausa)) this._avisar('fin', { completa, resultado });
+      if (completa || (resultado && !enPausa)) this._avisar('fin', { completa, resultado: resultado && { ...resultado, origen: this._origen } });
     }
 
     _programar(desde, hasta, tiempoDe) {

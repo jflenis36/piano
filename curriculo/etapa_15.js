@@ -1,0 +1,75 @@
+PianoStudio.etapa(15, 'Improvisación', 'Inventar en el momento con recursos claros y escucha atenta.', (L) => {
+  L('improvisar_poco', 'Improvisar con una, dos y tres notas', {
+    comp: 'melodia_oido improvisacion', meta: 'Perder el miedo y descubrir que el ritmo es la mitad de la idea.',
+    por: 'Improvisar no es tocar cualquier cosa: es elegir rápido entre pocas opciones.',
+    sec: [
+      ['Una nota', 'Elige Sol. Durante un minuto solo tienes ritmo, volumen y silencio. Si suena interesante con una nota, sonará con siete.'],
+      ['Límites', 'Las restricciones ayudan: solo tres notas; empezar siempre después del UNO; terminar siempre en Do. Cuando te aburras, cambia **un** límite.'],
+      ['Pregunta y respuesta', 'Toca dos compases que queden abiertos y contesta con dos que cierren. Repite el ritmo de la pregunta en la respuesta: así se entiende que conversan.'],
+      ['Silencio', 'Deja huecos. Un buen improvisador respira donde respiraría un cantante. Prueba a cantar mientras tocas: si no puedes cantarlo, quizá solo son dedos.'],
+    ],
+    patron: 'Idea corta → repetirla → cambiar una cosa → descansar.',
+    matiz: [['contexto', 'No hay notas prohibidas, hay notas que piden continuación. Si algo suena raro, repítelo a propósito o muévelo un semitono.']],
+    escena: { tipo: 'teclado', marcas: [67] }, pruebas: [{ rotulo: 'Una nota', marcas: [67] }, { rotulo: 'Tres notas', marcas: [64, 67, 69] }],
+    oye: [['Con una sola nota', 'G4:1 G4:.5 G4:.5 .:1 G4!:1 G4:.5 G4:.5 .:.5 G4:.5 G4:2', 92], ['Con tres: pregunta y respuesta', 'E4:1 G4:.5 A4:.5 G4:2 .:1 E4:1 G4:.5 A4:.5 E4:3', 92]],
+    explora: 'Contesta en tu piano a la pregunta del segundo ejemplo antes de oír la respuesta.',
+    guia: [['dictado', { n: 3, saltos: 1 }]], sola: [['dictado', { n: 4, saltos: 2 }], ['memoria', { n: 4 }, 'memoria']],
+    piano: 'Tres minutos: una nota, dos notas, tres notas. Un minuto cada una, con metrónomo a 70.',
+    usa: { cuaderno: true, texto: 'Graba tu mejor frase en el Cuaderno de ideas.' },
+    q: [['Tu improvisación suena confusa. ¿Qué pruebas?', ['Más notas', 'Menos notas y repetir una idea', 'Más velocidad'], 1, 'La repetición crea sentido.'], ['¿Qué hace que una respuesta conteste a la pregunta?', ['Que comparta ritmo o contorno', 'Que sea más fuerte', 'Que sea más larga'], 0, 'El parecido las une.'], ['Tocas una nota que no querías. ¿Qué haces?', ['Paro', 'La resuelvo o la repito como idea', 'Empiezo de nuevo'], 1, 'Lo que sigue le da sentido.']],
+  });
+  L('pentatonica', 'La pentatónica', {
+    dia: 25, comp: 'otras_escalas improvisacion', por: 'Cinco notas sin semitonos: la forma más amable de empezar a inventar.',
+    sec: [
+      ['Por qué es tan amable', 'Quita los grados 4 y 7 de la escala mayor: desaparecen los dos semitonos y el tritono. Quedan pocas fricciones con los acordes habituales.'],
+      ['La misma, dos casas', 'Do-Re-Mi-Sol-La es Do pentatónica mayor y, empezando en La, La pentatónica menor. Tu nota de reposo decide.'],
+      ['Notas de llegada', 'Improvisa libremente, pero en cada cambio de acorde aterriza en una nota **de ese acorde**. Ahí deja de sonar a escala y suena a frase.'],
+    ],
+    patron: 'Mayor: 1 2 3 5 6. Menor: 1 ♭3 4 5 ♭7.',
+    matiz: [['contexto', 'Existen muchas escalas de cinco notas en el mundo, y no todas carecen de semitonos: algunas japonesas o indonesias sí los tienen o usan otras afinaciones.']],
+    oye: [['Mayor y menor con las mismas notas', 'C4:.5 D4:.5 E4:.5 G4:.5 A4:.5 C5:2 A3:.5 C4:.5 D4:.5 E4:.5 G4:.5 A4:2'], ['Aterrizar en el acorde', 'C3+E4:1 D4:.5 E4:.5 G4:2 A2+A4:1 G4:.5 E4:.5 C4:2 F2+C4:1 D4:.5 E4:.5 A4:2 G2+G4:4', 84]],
+    explora: 'Toca solo negras: también es una pentatónica. ¿Dónde sientes la casa?',
+    guia: [['escala_construir', { tipos: ['penta'], nivel: 0 }], ['escala_oido', { tipos: ['mayor', 'pentamenor'] }]], sola: [['escala_construir', { tipos: ['penta', 'pentamenor'], nivel: 1 }], ['escala_oido', { tipos: ['mayor', 'penta', 'pentamenor'] }]],
+    piano: 'Izquierda: I–V–vi–IV en blancas. Derecha: solo cinco notas y muchos silencios.',
+    usa: { gimnasio: 'improvisa', texto: 'Improvisa con acompañamiento.' },
+    q: [['¿Qué grados quita la pentatónica mayor?', ['2 y 6', '4 y 7', '3 y 5'], 1, 'Los que forman semitonos.'], ['¿Cómo consigues que suene a frase y no a escala?', ['Tocando más rápido', 'Aterrizando en notas del acorde y respirando', 'Subiendo siempre'], 1, 'Llegadas y silencios.']],
+  });
+  L('blues', 'El blues', {
+    comp: 'otras_escalas progresiones', meta: 'Conocer la forma de doce compases, la escala y su manera de sentir el tiempo.',
+    por: 'De aquí salen el jazz, el rock y buena parte del pop.',
+    sec: [
+      ['La forma', 'Doce compases en tres grupos de cuatro: **I I I I · IV IV I I · V IV I V**. Los tres acordes suelen ser de tipo 7. El último V (*turnaround*) devuelve al principio.'],
+      ['La escala', 'Pentatónica menor más la ♭5: Do Mi♭ Fa Sol♭ Sol Si♭. Esa [[tension|nota de paso]] se roza; no suele ser lugar de descanso.'],
+      ['Mayor contra menor', 'La mano izquierda toca Mi natural (C7) y la derecha, Mi♭. Ese roce es la esencia. En la voz, la nota queda **entre** las dos: se llama *blue note*. El piano la imita pasando rápido de una a otra.'],
+      ['El swing', 'Corcheas larga-corta, como las notas 1 y 3 de un tresillo. Cuanto más rápido es el tempo, más parejas se vuelven.'],
+    ],
+    patron: 'Frase cantada, repetición, respuesta: A A B, en tres grupos de cuatro compases.',
+    matiz: [['regla', 'En armonía clásica un acorde 7 pide resolver. Aquí es la casa. Otra gramática, no un error.'], ['excepcion', 'Hay blues menores, de ocho y de dieciséis compases, y versiones de jazz con muchos más acordes.']],
+    escena: { tipo: 'teclado', marcas: [60, 63, 65, 66, 67, 70, 72] }, pruebas: [{ rotulo: 'Do blues', marcas: [60, 63, 65, 66, 67, 70, 72] }, { rotulo: 'C7', marcas: [60, 64, 67, 70] }, { rotulo: 'F7', marcas: [60, 63, 65, 69] }, { rotulo: 'G7', marcas: [59, 62, 65, 67] }],
+    oye: [['Escala de blues', 'C4:.667 Eb4:.333 F4:.667 F#4:.333 G4:.667 Bb4:.333 C5:2', 92], ['Los doce compases, abreviados', 'C2+E3+Bb3:2 C2+E3+Bb3:2 F2+Eb3+A3:2 C2+E3+Bb3:2 G2+F3+B3:1 F2+Eb3+A3:1 C2+E3+Bb3:2', 84]],
+    explora: 'Canta «A A B» con una frase inventada: di algo, repítelo, contéstalo.',
+    guia: [['escala_oido', { tipos: ['mayor', 'blues'] }, 'otras_escalas'], ['escala_construir', { tipos: ['blues'], nivel: 0 }, 'otras_escalas']], sola: [['escala_oido', { tipos: ['mayor', 'penta', 'pentamenor', 'blues'] }, 'otras_escalas'], ['escala_construir', { tipos: ['blues', 'pentamenor'], nivel: 1 }, 'otras_escalas'], ['acorde_oido', { tipos: ['7', 'maj7', 'm7'] }, 'septimas']],
+    piano: 'Izquierda: C7, F7 y G7 con solo dos notas (tercera y séptima). Da vueltas a los doce compases con la derecha callada. Luego añade una frase.',
+    q: [['¿Qué acorde ocupa los compases 5 y 6?', ['I', 'IV', 'V'], 1, 'I×4, IV×2, I×2, V, IV, I, V.'], ['La nota que se añade a la pentatónica menor es…', ['♭5', '♯7', '♭2'], 0, 'Entre el 4 y el 5.'], ['En el blues, la tónica como acorde 7 suena…', ['A error', 'Estable: es la norma del estilo', 'Siempre a dominante'], 1, 'El contexto lo cambia todo.']],
+  });
+  L('improvisar_acordes', 'Improvisar sobre acordes', {
+    comp: 'melodia_oido funciones improvisacion', meta: 'Que tu melodía siga a la armonía.',
+    por: 'Es el paso de «jugar con una escala» a «decir algo sobre estos acordes».',
+    sec: [
+      ['Notas del acorde primero', 'Toca la progresión y usa solo 1, 3 y 5 de cada acorde en la derecha. Suena limitado: es el esqueleto.'],
+      ['Conecta', 'Rellena con notas de paso y bordaduras. La fuerte cae en el acorde; la débil, donde quieras.'],
+      ['Persigue las terceras', 'La [[tercera]] define cada acorde. En C–F–G–C sigue Mi–La–Si–Do. Si tocas solo esa línea, ya se oye la armonía sin acompañamiento.'],
+      ['Desarrolla', 'Repite tu idea cambiando solo lo necesario para que quepa en el siguiente acorde. Tres repeticiones y un cambio: la gente te sigue.'],
+      ['Llegar fuera', 'Aproxímate a una nota del acorde desde un semitono abajo. Una nota «de fuera» bien resuelta suena intencional.'],
+    ],
+    patron: 'Tiempo fuerte: nota del acorde. Tiempo débil: camino. Cambio de acorde: aterriza en su tercera.',
+    matiz: [['simplificacion', 'La regla fuerte/débil es una guía inicial. Una tensión en tiempo fuerte es muy expresiva si la resuelves.'], ['estilo', 'En el jazz se piensa por acordes; en la música modal, por color. Las dos vías son legítimas.']],
+    escena: { tipo: 'teclado', marcas: [60, 64, 67] }, pruebas: [{ rotulo: 'C: 1-3-5', marcas: [60, 64, 67] }, { rotulo: 'F: 1-3-5', marcas: [65, 69, 72] }, { rotulo: 'G: 1-3-5', marcas: [67, 71, 74] }],
+    oye: [['Solo terceras', 'C3+E4:4 F3+A4:4 G3+B4:4 C3+C5:4', 100], ['Idea que se adapta', 'C3+E4 F4:.5 G4:.5 E4:2 F3+F4 G4:.5 A4:.5 F4:2 G3+D4 E4:.5 F4:.5 D4:2 C3+E4 D4 C4:2', 100]],
+    explora: 'Canta la línea de terceras con cualquier sílaba.',
+    guia: [['grado_acorde', { nivel: 0 }, 'funciones'], ['dictado', { n: 4, saltos: 2 }, 'melodia_oido']], sola: [['dictado', { n: 5, saltos: 3, tono: 'G' }, 'melodia_oido'], ['funcion', { nivel: 1 }, 'funciones']],
+    piano: 'Con I–V–vi–IV, improvisa: una vuelta solo con fundamentales, otra con terceras, otra libre.',
+    usa: { gimnasio: 'improvisa', texto: 'Una progresión que se repite para que practiques.' },
+    q: [['¿Qué nota define mejor un acorde en la melodía?', ['La quinta', 'La tercera', 'La novena'], 1, 'Decide mayor o menor.'], ['Una nota fuera de la escala suena intencional si…', ['Es muy fuerte', 'La resuelves', 'Va en la izquierda'], 1, 'Por ejemplo, un semitono hacia una nota del acorde.']],
+  });
+});
