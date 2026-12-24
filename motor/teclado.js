@@ -14,9 +14,10 @@
       this.ampliado = false;
       this.primera = 14; // blanca inicial al ampliar: C4
 
+      this._geo = new Map(PS.notas.geometria().map((t) => [t.midi, t]));
       this.cama = document.createElement('div');
       this.cama.className = 'cama';
-      for (const t of PS.notas.geometria()) {
+      for (const t of this._geo.values()) {
         const el = document.createElement('div');
         el.className = 'tecla ' + (t.negra ? 'negra' : 'blanca') + (t.midi === 60 ? ' central' : '');
         el.dataset.midi = t.midi;
@@ -74,9 +75,11 @@
       if (clases.some((c) => c.startsWith('mano'))) el.querySelector('.dedo').textContent = '';
     }
 
-    esperada(midi) {
-      const c = this.teclas.get(midi)?.classList;
-      return !!c && (c.contains('mano-L') || c.contains('mano-R'));
+    // Centro y ancho de una tecla en píxeles dentro del marco, con o sin ampliación.
+    lugar(midi) {
+      const t = this._geo.get(midi);
+      const blanca = this.marco.clientWidth / (this.ampliado ? VENTANA : BLANCAS);
+      return { x: (t.x - (this.ampliado ? this.primera : 0)) * blanca, ancho: t.ancho * blanca, negra: t.negra };
     }
 
     rotular(sistema) {
@@ -99,7 +102,7 @@
     // Si la nota queda fuera de la vista ampliada, la trae.
     mostrar(midi) {
       if (!this.ampliado) return;
-      const blanca = Math.floor((parseFloat(this.teclas.get(midi).style.left) / 100) * BLANCAS);
+      const blanca = Math.floor(this._geo.get(midi).x);
       if (blanca >= this.primera && blanca < this.primera + VENTANA) return;
       this.primera = Math.max(0, Math.min(BLANCAS - VENTANA, Math.floor(blanca / 7) * 7));
       this._ubicar();

@@ -10,7 +10,7 @@
       this.audio = new PS.Audio();
       this.progreso = new PS.Progreso(almacen);
       this.teclado = new PS.Teclado(marcoTeclado, {
-        alPulsar: (m, f) => this._pulsar(m, f, true),
+        alPulsar: (m, f) => this._pulsar(m, f, !this.tecladoMudo),
         alSoltar: (m) => this._soltar(m),
       });
       this.midi = new PS.Midi({
@@ -24,6 +24,7 @@
       });
       this.compas = [4, 4];
       this.metronomo = true;
+      this.sonarGuia = true;
       this.manos = { L: true, R: true };
       this.cartucho = null;
       this.modo = null; // null, 'metronomo' o 'guia'
@@ -38,7 +39,7 @@
     }
 
     async _pulsar(midi, fuerza, sonar) {
-      const correcta = this.teclado.esperada(midi);
+      const correcta = !!this.evaluador?.pulsar(midi, fuerza, this.posicion());
       this.teclado.marcar(midi, correcta ? 'correcta' : 'libre');
       this._contar(1);
       this._avisar('nota', { midi, fuerza, correcta });
@@ -50,6 +51,7 @@
 
     _soltar(midi) {
       this._sonando?.delete(midi);
+      this.evaluador?.soltar(midi, this.posicion());
       this.audio.liberar(midi);
       this.teclado.desmarcar(midi, 'libre', 'correcta');
     }
@@ -76,6 +78,7 @@
       this.detener();
       this.cartucho = cartucho;
       this.mapa = PS.notas.mapaCompases(cartucho.compas, cartucho.compases, cartucho.cambiosDeCompas);
+      PS.sugerirDedos(cartucho.notas);
       this.bucle = null;
       this.transporte.cambiarBpm(cartucho.bpm);
       this._avisar('cartucho', { cartucho });
@@ -87,7 +90,36 @@
       this.bucle = a ? { a, b } : null;
     }
 
+    // Tramo activo de la pieza, en negras.
+    _tramoActual() {
+      const primero = this.mapa[(this.bucle?.a || 1) - 1];
+      const ultimo = this.mapa[(this.bucle?.b || this.mapa.length) - 1];
+      return { a: primero.inicio, b: ultimo.inicio + ultimo.duracion, tipo: primero.tipo, previa: primero.duracion };
+    }
+
+    // Dónde va la guía: lineal (negativa en la cuenta previa, sigue creciendo en el bucle) y en la pieza.
+    posicion() {
+      if (!this.cartucho) return null;
+      const { a, b } = this._tramoActual();
+      const suena = this.modo === 'guia';
+      const retraso = suena ? this.audio.ctx.outputLatency || 0 : 0;
+      const lineal = suena ? this.transporte.posicionEn(this.audio.ahora() - retraso) : this.pausa ?? 0;
+      const vuelta = this.bucle ? Math.max(0, Math.floor(lineal / (b - a))) : 0;
+      return { lineal, vuelta, pieza: a + lineal - vuelta * (b - a), a, b, suena };
+    }
+
+    // Detiene la guía y recuerda el lugar para seguir desde ahí.
+    pausar() {
+      if (this.modo !== 'guia') return;
+      const { lineal, a, b } = this.posicion();
+      const p = Math.max(0, Math.floor(lineal)) % (b - a);
+      this.detener(false, true);
+      this.pausa = p;
+      this._avisar('estado', { modo: null });
+    }
+
     async iniciar(modo) {
+      const desde = modo === 'guia' ? this.pausa : null;
       this.detener();
       const turno = this._turno;
       await this.audio.despertar();
@@ -95,26 +127,35 @@
       this.modo = modo;
       let inicio = 0;
       if (modo === 'guia') {
-        const primero = this.mapa[(this.bucle?.a || 1) - 1];
-        const ultimo = this.mapa[(this.bucle?.b || this.mapa.length) - 1];
-        this.tramo = { a: primero.inicio, b: ultimo.inicio + ultimo.duracion, tipo: primero.tipo };
-        inicio = -primero.duracion; // un compás de cuenta previa
+        this.tramo = this._tramoActual();
+        inicio = desde ?? -this.tramo.previa; // al empezar, un compás de cuenta previa
+        this.evaluador = new PS.Evaluador(this.cartucho.notas.filter((n) => this.manos[n.mano]), this.tramo, () => this.transporte.bpm, inicio);
       }
       this.transporte.iniciar(inicio);
       this._avisar('estado', { modo });
       this._pintar();
     }
 
-    detener() {
+    // completa: la pieza llegó sola hasta el final.
+    detener(completa = false, enPausa = false) {
       this._turno = (this._turno || 0) + 1;
+      this.pausa = null;
       if (!this.modo) return;
       this.transporte.detener();
       this.audio.silenciar();
       this._visual = [];
       cancelAnimationFrame(this._cuadro);
       for (const midi of this.teclado.teclas.keys()) this.teclado.desmarcar(midi, 'mano-L', 'mano-R');
+      const evaluador = this.evaluador;
+      this.evaluador = null;
       this.modo = null;
       this._avisar('estado', { modo: null });
+      const resultado = evaluador?.resultado(completa);
+      if (resultado) {
+        this.progreso.registrarResultado(this.cartucho.id, resultado.precision);
+        this._avisar('progreso');
+      }
+      if (completa || (resultado && !enPausa)) this._avisar('fin', { completa, resultado });
     }
 
     _programar(desde, hasta, tiempoDe) {
@@ -140,7 +181,7 @@
           const t0 = tiempoDe(n.inicio + tr.suma);
           // La nota se corta al cerrar el bucle y termina un poco antes para separar repeticiones.
           const t1 = tiempoDe(Math.min(n.inicio + n.duracion, b) + tr.suma) - 0.03;
-          this.audio.tocar(n.midi, n.fuerza || 0.65, t0, t1 - t0);
+          if (this.sonarGuia) this.audio.tocar(n.midi, n.fuerza || 0.65, t0, t1 - t0);
           const clase = `mano-${n.mano}`;
           this._enPantalla(t0, () => {
             this.teclado.mostrar(n.midi);
@@ -149,7 +190,7 @@
           this._enPantalla(t1, () => this.teclado.desmarcar(n.midi, clase));
         }
       }
-      if (hasta >= fin && !this._cerrado()) this._enPantalla(tiempoDe(fin), () => this.detener());
+      if (hasta >= fin && !this._cerrado()) this._enPantalla(tiempoDe(fin), () => this.detener(true));
     }
 
     // Evita programar el final más de una vez por reproducción.
@@ -166,7 +207,7 @@
 
     _pintar() {
       const turno = this._turno;
-      while (this._visual.length && this._visual[0].tiempo <= this.audio.ahora()) {
+      while (this._visual.length && this._visual[0].tiempo <= this.audio.ahora() - (this.audio.ctx.outputLatency || 0)) {
         this._visual.shift().hacer();
         if (turno !== this._turno) return;
       }

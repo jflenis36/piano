@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Estudio de Piano</title>
+<title>Conservatorio Yamaha PSR-E383</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12151c">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,91 +10,67 @@
 <link rel="stylesheet" href="css/estudio.css">
 </head>
 <body>
-<header>
-  <h1>Estudio de Piano</h1>
-  <p id="resumen" class="tenue"></p>
-  <button id="conexion" type="button"><i></i><span>Modo Atril</span></button>
-</header>
-
-<main>
-  <section class="lectura" aria-live="off">
-    <p id="nota-nombre">Toca una tecla</p>
-    <p id="nota-detalle" class="tenue">El Do central es la tecla con el punto.</p>
-    <div id="pulsos" aria-hidden="true"></div>
-  </section>
-
-  <section class="panel" aria-labelledby="t-metro">
-    <h2 id="t-metro">Metrónomo</h2>
-    <div class="tempo">
-      <button id="menos" type="button" aria-label="Bajar velocidad">−</button>
-      <output id="bpm">60</output>
-      <button id="mas" type="button" aria-label="Subir velocidad">+</button>
-      <span class="tenue">negras por minuto</span>
-    </div>
-    <input id="bpm-barra" type="range" min="20" max="240" value="60" aria-label="Velocidad">
-    <div class="fila">
-      <label>Compás
-        <select id="compas"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>6/8</option></select>
-      </label>
-      <button id="metronomo" type="button" class="principal">Iniciar metrónomo</button>
-    </div>
-  </section>
-
-  <section class="panel" aria-labelledby="t-cart">
-    <h2 id="t-cart">Práctica guiada</h2>
-    <label>Cartucho <select id="cartucho"></select></label>
-    <p id="descripcion" class="tenue"></p>
-    <div class="fila">
-      <div class="manos" role="group" aria-label="Manos">
-        <button type="button" data-manos="L">Izquierda</button>
-        <button type="button" data-manos="R">Derecha</button>
-        <button type="button" data-manos="LR" aria-pressed="true">Juntas</button>
-      </div>
-      <label class="casilla"><input id="con-clic" type="checkbox" checked> Metrónomo</label>
-    </div>
-    <div class="fila">
-      <label class="casilla"><input id="repetir" type="checkbox"> Repetir compases</label>
-      <span class="tramo">
-        <label>del <select id="desde" disabled></select></label>
-        <label>al <select id="hasta" disabled></select></label>
-      </span>
-      <button id="guia" type="button" class="principal">Escuchar guía</button>
-    </div>
-  </section>
-  <p id="aviso" role="status" hidden></p>
-</main>
-
-<footer>
-  <div class="barra">
-    <label><span class="rotulo">Nombres</span>
-      <select id="nombres" aria-label="Nombres de las notas"><option value="latino">Do Re Mi</option><option value="letra">C D E</option><option value="ninguno">Ocultos</option></select>
-    </label>
-    <label><span class="rotulo">Volumen</span> <input id="volumen" aria-label="Volumen" type="range" min="0" max="1" step="0.01"></label>
-    <span class="vista">
-      <button id="izq" type="button" aria-label="Ver una octava más grave" hidden>‹</button>
-      <button id="ampliar" type="button">Ampliar teclas</button>
-      <button id="der" type="button" aria-label="Ver una octava más aguda" hidden>›</button>
-    </span>
-    <details>
-      <summary>Progreso</summary>
-      <div class="menu">
-        <p class="tenue">Se guarda solo en este navegador. Haz una copia de vez en cuando.</p>
-        <button id="exportar" type="button">Guardar copia</button>
-        <label class="boton">Restaurar copia<input id="importar" type="file" accept=".json,application/json"></label>
-      </div>
-    </details>
+<header class="barra-superior">
+  <div class="titulo"><h1>Conservatorio Yamaha PSR-E383</h1><p id="nivel"></p></div>
+  <nav class="fases" aria-label="Fases de la sesión de hoy">
+    <button type="button" data-fase="1"><b>1. Setup PSR-E383</b><small>1 min</small></button>
+    <button type="button" data-fase="2"><b>2. Calentamiento</b><small>5 a 10 min</small></button>
+    <button type="button" data-fase="3"><b>3. Teoría y Ondas 3D</b><small>10 min</small></button>
+    <button type="button" data-fase="4"><b>4. Gimnasio Conservatorio</b><small>15 min</small></button>
+    <button type="button" data-fase="5"><b>5. Repertorio</b><small>15 a 20 min</small></button>
+  </nav>
+  <div class="derecha">
+    <button type="button" id="modo"><i></i><span>Modo Atril</span></button>
+    <button type="button" id="abrir-progreso">Progreso y Niveles</button>
   </div>
-  <div id="teclado" role="group" aria-label="Teclado de 61 teclas, de Do 2 a Do 7"></div>
-</footer>
+</header>
+<p id="aviso" role="status" hidden><span></span><button type="button" aria-label="Cerrar aviso">×</button></p>
+<main>
+  <section id="fase-1" class="fase setup"></section>
+  <section id="fase-2" class="fase" hidden></section>
+  <section id="fase-3" class="fase teoria" hidden>
+    <article class="tarjeta leccion"></article>
+    <div class="tarjeta laboratorio">
+      <div class="segmentos pestanas" role="tablist" aria-label="Laboratorio 3D">
+        <button type="button" role="tab" data-lab="ondas" aria-selected="true">Comparador de Vibraciones 3D</button>
+        <button type="button" role="tab" data-lab="postura" aria-selected="false">Anatomía 3D de Postura</button>
+      </div>
+      <div class="lab" data-panel-lab="ondas"></div>
+      <div class="lab" data-panel-lab="postura" hidden></div>
+    </div>
+  </section>
+  <section id="fase-4" class="fase gimnasio" hidden></section>
+  <section id="fase-5" class="fase" hidden></section>
+</main>
+<div id="almacen-teclado" hidden><div id="teclado" role="group" aria-label="Teclado de 61 teclas, de C2 a C7"></div></div>
 
+<dialog id="progreso" aria-labelledby="t-progreso"></dialog>
+<dialog id="importar" aria-labelledby="t-importar"></dialog>
+<dialog id="conexion" aria-labelledby="t-conexion"></dialog>
+
+<script src="librerias/vexflow-bravura.js"></script>
 <script src="motor/notas.js"></script>
 <script src="motor/transporte.js"></script>
 <script src="motor/audio.js"></script>
 <script src="motor/progreso.js"></script>
 <script src="motor/cartuchos.js"></script>
 <script src="motor/midi.js"></script>
+<script src="motor/midi_archivo.js"></script>
+<script src="motor/digitacion.js"></script>
+<script src="motor/arreglos.js"></script>
+<script src="motor/evaluador.js"></script>
+<script src="motor/generador.js"></script>
 <script src="motor/teclado.js"></script>
 <script src="motor/motor.js"></script>
+<script src="motor/partitura.js"></script>
+<script src="motor/cascada.js"></script>
+<script src="motor/practica.js"></script>
+<script src="motor/glosario.js"></script>
+<script src="motor/panel.js"></script>
+<script src="motor/escena3d.js"></script>
+<script src="motor/laboratorio.js"></script>
+<script src="motor/postura.js"></script>
+<script src="motor/gimnasio.js"></script>
 <script src="cartuchos/indice.js"></script>
 <script src="motor/interfaz.js"></script>
 </body>

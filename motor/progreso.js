@@ -58,6 +58,24 @@
       this.guardar();
     }
 
+    // Fases (1 a 5) terminadas hoy.
+    fasesHoy() {
+      return this.datos.dias[claveDia(this.hoy())]?.fases || [];
+    }
+
+    terminarFase(n) {
+      const dia = this._dia();
+      dia.fases = [...new Set([...(dia.fases || []), n])].sort();
+      this.guardar();
+    }
+
+    // Lo que tú dices de tu ejecución en Modo Atril. Va aparte de la precisión medida.
+    autoevaluar(id, valor) {
+      const c = (this.datos.cartuchos[id] = this.datos.cartuchos[id] || { veces: 0, mejor: 0 });
+      c.auto = valor;
+      this.guardar();
+    }
+
     // Para lecciones y canciones: precisión de 0 a 1.
     registrarResultado(id, precision) {
       const c = (this.datos.cartuchos[id] = this.datos.cartuchos[id] || { veces: 0, mejor: 0 });
