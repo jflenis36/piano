@@ -2,14 +2,14 @@
 
 Fuente: [manual de instrucciones oficial en español](https://es.yamaha.com/files/download/other_assets/4/2289104/PSR-E383_OM_Es_A0_web.pdf) y [manual de referencia](https://es.yamaha.com/files/download/other_assets/2/2301402/PSR-E383_reference_manual_Es_B0_web.pdf), consultados el 24 de diciembre de 2026 a través de un extracto de texto.
 
-**Falta comprobar:** el dibujo del panel (posición física de cada botón). El extracto no incluye imágenes. No dibujar el diagrama sin verlo.
+La posición de los botones se leyó en la [foto oficial del producto](https://es.yamaha.com/es/files/PSR-E383_a_0001_tcm121-2275861.jpg).
 
 ## Nombres pedidos y cómo son en realidad
 
 | Pedido | En el teclado |
 | --- | --- |
 | `VOICE` | No es un botón único: son botones de categoría de VOICE. |
-| `STYLE`, `SONG` | Un control rotulado [SONG]/[STYLE] cambia de modo; hay además botones de categoría SONG/STYLE. |
+| `STYLE`, `SONG` | Un botón blanco rotulado [SONG]/[STYLE] cambia de modo; hay además botones de categoría SONG/STYLE. |
 | `LESSON` | No existe con ese nombre. Son [KEYS TO SUCCESS] y [3-STEP LESSON], en modo canción. |
 | `METRONOME` | Existe: [METRONOME]. |
 | `TEMPO/TAP` | Existe: [TEMPO/TAP]. |
@@ -20,6 +20,28 @@ Fuente: [manual de instrucciones oficial en español](https://es.yamaha.com/file
 | Teclado numérico | No hay uno dedicado. Los botones de categoría sirven como números al introducir valores. |
 
 Otros controles: [MASTER VOLUME], [ARTICULATION], [REC], [DSP], [HARMONY/ARPEGGIO], [DUO], PART [L/2] y [R/1], [PORTABLE GRAND], [REGIST MEMORY], [SHIFT], [+]/[-], [+/YES]/[-/NO].
+
+## Distribución del panel
+
+De izquierda a derecha y de arriba abajo. En los botones dobles, el texto rojo rige en modo SONG y el azul en modo STYLE.
+
+**A la izquierda de la pantalla**
+
+- Columna del borde: rueda MASTER VOLUME, encendido, ARTICULATION.
+- Fila 1: REC, METRONOME, TEMPO/TAP; grupo SOUND CONTROL: DSP, HARMONY/ARPEGGIO, DUAL, SPLIT, DUO.
+- Fila 2 (rojo / azul): KEYS TO SUCCESS / ON/OFF, 3-STEP LESSON / SELECT, PART L/2 / FINGERING TYPE, PART R/1 / STYLE KEY. ON/OFF y SELECT forman AUTO CHORD PLAY. Al final de la fila, SHIFT.
+- Fila 3 (rojo / azul): A-B REPEAT / ACMP ON/OFF, REW / INTRO/ENDING/rit., FF / MAIN/AUTO FILL, PAUSE / SYNC START, START/STOP. Al final, el botón blanco SONG/STYLE.
+
+**A la derecha de la pantalla**
+
+- VOICE, fila 1: PIANO, ORGAN, GUITAR & BASS, STRINGS, BRASS.
+- VOICE, fila 2: WOODWIND, WORLD, SYNTH, PERC & DRUMS, ARP & XG/etc.
+- SONG/STYLE, fila 1 (rojo / azul): FAVORITE / POP, TRADITIONAL / JAZZ & R&B, INST. MASTER / ROCK, PIANO ENSEMBLE / ENTERTAINMENT, PIANO SOLO / LATIN.
+- SONG/STYLE, fila 2 (rojo / azul): LEARN TO PLAY / WORLD 1, FAV. WITH STYLE / WORLD 2, DUET / DANCE, RHYTHM & TOUCH / PIANIST, USER & STORAGE / STORAGE.
+- Columna siguiente: +, -, +/YES, -/NO. Pulsar los dos de un par a la vez restablece el valor (RESET).
+- Última columna: PORTABLE GRAND (blanco), FUNCTION, REGIST MEMORY, SHIFT.
+
+Hay dos botones SHIFT. El rótulo pequeño del último botón de VOICE no se lee con seguridad en la foto; confirmarlo antes de dibujarlo.
 
 ## Procedimientos
 
