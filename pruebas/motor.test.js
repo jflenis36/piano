@@ -1,7 +1,7 @@
 // Ejecutar con: node --test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const m of ['notas', 'transporte', 'progreso', 'cartuchos', 'midi']) require(`../motor/${m}.js`);
+for (const m of ['notas', 'transporte', 'progreso', 'cartuchos', 'midi', 'midi_archivo', 'digitacion', 'arreglos', 'evaluador', 'generador', 'glosario']) require(`../motor/${m}.js`);
 const PS = globalThis.PianoStudio;
 
 const memoria = (inicial = {}) => {
@@ -115,4 +115,83 @@ test('MIDI: velocidad 0 equivale a soltar y se ignora lo que no es nota', () => 
   assert.equal(PS.leerMensajeMidi([0x90, 60, 0]).pulsa, false);
   assert.equal(PS.leerMensajeMidi([0xfe]), null);
   assert.equal(PS.leerMensajeMidi([0xb0, 64, 127]), null);
+});
+
+test('las lecciones solo usan términos que existen en el glosario', () => {
+  const ids = PS.indice.filter((f) => f.startsWith('leccion'));
+  assert.equal(ids.length, 9);
+  for (const f of ids) {
+    const texto = require('node:fs').readFileSync(`${__dirname}/../cartuchos/${f}`, 'utf8');
+    for (const [, clave] of texto.matchAll(/\[\[([^\]|]+)/g)) assert.ok(PS.glosario[clave], `${f}: ${clave}`);
+  }
+});
+
+test('los fragmentos caben en el compás, no se repiten y traen salto y alteración', () => {
+  const vistos = new Set();
+  for (let semilla = 1; semilla <= 300; semilla++) {
+    const dificultad = 1 + (semilla % 3);
+    const manos = ['R', 'L', 'LR'][semilla % 3];
+    const f = PS.generarFragmento({ semilla, dificultad, manos });
+    assert.deepEqual(PS.validarCartucho(f), []);
+    assert.ok(f.notas.some((n) => n.alterada));
+    for (const n of f.notas) assert.equal(PS.notas.midiDe(n.escrita), n.midi);
+    for (const m of manos) {
+      const suma = f.notas.filter((n) => n.mano === m).reduce((s, n) => s + n.duracion, 0);
+      assert.equal(suma, 4 * f.compas[0]);
+    }
+    vistos.add(JSON.stringify(f.notas));
+  }
+  assert.equal(vistos.size, 300);
+});
+
+const enCurso = (pieza, extra = {}) => ({ vuelta: 0, pieza, lineal: pieza, ...extra });
+test('el evaluador mide aciertos, tiempo, duración y notas de más', () => {
+  const notas = [60, 62, 64].map((midi, inicio) => ({ midi, inicio, duracion: 1, mano: 'R' }));
+  const e = new PS.Evaluador(notas, { a: 0, b: 4 }, () => 60, 0);
+  assert.equal(e.pulsar(60, 0.5, enCurso(0.05)), true);
+  e.soltar(60, enCurso(1));
+  assert.equal(e.pulsar(62, 0.7, enCurso(1.3)), true); // dentro del margen, pero tarde
+  e.soltar(62, enCurso(1.5));
+  assert.equal(e.pulsar(65, 0.5, enCurso(2)), false);
+  const r = e.resultado(true);
+  assert.deepEqual([r.pedidas, r.acertadas, r.aTiempo, r.duracionBien, r.deMas], [3, 2, 1, 1, 1]);
+  assert.equal(new PS.Evaluador(notas, { a: 0, b: 4 }, () => 60, 0).resultado(true), null);
+});
+
+// Archivo .mid mínimo: 480 divisiones por negra, 3/4, 90 BPM y dos pistas.
+const pista = (...b) => [0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, b.length + 4, ...b, 0, 0xff, 0x2f, 0];
+const midi = Uint8Array.from([
+  0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1, 0, 3, 1, 0xe0,
+  ...pista(0, 0xff, 0x58, 4, 3, 2, 24, 8, 0, 0xff, 0x51, 3, 0x0a, 0x2c, 0x2b, 0, 0xff, 0x59, 2, 1, 0),
+  ...pista(0, 0x90, 67, 80, 0x83, 0x60, 67, 0, 0, 69, 80, 0x83, 0x60, 69, 0), // estado corrido y velocidad 0
+  ...pista(0, 0x91, 24, 80, 0x87, 0x40, 0x81, 24, 0),
+]).buffer;
+test('lee un .mid y lo convierte en cartucho dentro de las 61 teclas', () => {
+  const d = PS.midiArchivo.leer(midi);
+  assert.equal(Math.round(d.bpm), 90);
+  assert.equal(d.tonalidad, 'G');
+  assert.deepEqual(PS.midiArchivo.repartoInicial(d.pistas), ['R', 'L']);
+  const { cartucho, avisos } = PS.midiArchivo.aCartucho(d, ['R', 'L'], { id: 'x', titulo: 'X', autor: '', archivo: 'x.mid' });
+  assert.deepEqual(PS.validarCartucho(cartucho), []);
+  assert.deepEqual(cartucho.compas, [3, 4]);
+  assert.equal(avisos.length, 1);
+  assert.deepEqual(cartucho.notas.map((n) => [n.midi, n.inicio, n.duracion, n.mano]), [[36, 0, 2, 'L'], [67, 0, 1, 'R'], [69, 1, 1, 'R']]);
+  assert.throws(() => PS.midiArchivo.leer(new Uint8Array(20).buffer), /MIDI/);
+});
+
+test('los arreglos fáciles solo contienen notas del original', () => {
+  const d = PS.midiArchivo.leer(midi);
+  const { cartucho } = PS.midiArchivo.aCartucho(d, ['R', 'L'], { id: 'x', titulo: 'X', autor: '', archivo: 'x.mid' });
+  const clave = (n) => `${n.midi}@${n.inicio}${n.mano}`;
+  const original = new Set(cartucho.notas.map(clave));
+  const v = PS.versiones(cartucho);
+  assert.deepEqual(v.map((x) => x.nivel), [1, 3, 5]);
+  for (const x of v) assert.ok(x.notas.every((n) => original.has(clave(n))));
+});
+
+test('la digitación sugerida respeta la escrita y resuelve cinco dedos', () => {
+  const n = [60, 62, 64, 65, 67].map((m, inicio) => ({ midi: m, inicio, duracion: 1, mano: 'R' }));
+  assert.deepEqual(PS.sugerirDedos(n).map((x) => x.dedo), [1, 2, 3, 4, 5]);
+  const e = [{ midi: 60, inicio: 0, duracion: 1, mano: 'R', dedo: 3 }, { midi: 62, inicio: 1, duracion: 1, mano: 'R' }];
+  assert.equal(PS.sugerirDedos(e)[0].dedo, 3);
 });

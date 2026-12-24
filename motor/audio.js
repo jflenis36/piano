@@ -86,6 +86,22 @@
       this._soltar(this._voz(midi, fuerza, inicio), inicio + duracion);
     }
 
+    // Seno puro, para comparar frecuencias sin timbre.
+    tocarPuro(midi, inicio, duracion) {
+      const o = this.ctx.createOscillator();
+      const v = this.ctx.createGain();
+      o.frequency.value = PS.notas.frecuencia(midi);
+      v.gain.setValueAtTime(0, inicio);
+      v.gain.linearRampToValueAtTime(0.22, inicio + 0.03);
+      v.gain.setTargetAtTime(0, inicio + duracion - 0.3, 0.08);
+      o.connect(v).connect(this.salida);
+      o.start(inicio);
+      o.stop(inicio + duracion + 0.3);
+      const voz = { osciladores: [o], apagador: v };
+      this.voces.add(voz);
+      o.onended = () => this.voces.delete(voz);
+    }
+
     // Nota en vivo: suena hasta que se suelta la tecla.
     pulsar(midi, fuerza) {
       if (!this.ctx) return;

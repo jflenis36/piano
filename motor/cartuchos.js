@@ -12,6 +12,12 @@
     if (!['leccion', 'cancion', 'ejercicio'].includes(c.tipo)) e.push('tipo: leccion, cancion o ejercicio');
     if (!c.titulo) e.push('falta titulo');
     if (!Number.isInteger(c.nivel) || c.nivel < 0 || c.nivel > 10) e.push('nivel: entero de 0 a 10');
+    if (c.tipo === 'leccion') {
+      if (!Array.isArray(c.secciones) || !c.secciones.every((x) => x && x.titulo && x.texto)) e.push('secciones: [{ titulo, texto }]');
+      if (c.pregunta && !(c.pregunta.opciones && c.pregunta.opciones[c.pregunta.correcta])) e.push('pregunta: { texto, opciones, correcta }');
+      return e;
+    }
+    if (c.pendiente) return e; // obra anunciada que espera su archivo .mid
     if (!(c.bpm >= 20 && c.bpm <= 240)) e.push('bpm: de 20 a 240');
     if (!tipoOk(c.compas)) e.push('compas: por ejemplo [4, 4]');
     if (!Number.isInteger(c.compases) || c.compases < 1) e.push('compases: cantidad entera');
@@ -24,7 +30,8 @@
 
     const mapa = PS.notas.mapaCompases(c.compas, c.compases, cambios);
     const fin = mapa.at(-1).inicio + mapa.at(-1).duracion;
-    c.notas.forEach((n, i) => {
+    const todas = [...c.notas, ...(c.versiones || []).flatMap((v) => v.notas)];
+    todas.forEach((n, i) => {
       const donde = `nota ${i + 1}: `;
       if (!n || typeof n !== 'object') return e.push(donde + 'no es un objeto');
       if (!PS.notas.enTeclado(n.midi)) e.push(donde + 'midi fuera de las 61 teclas (36 a 96)');

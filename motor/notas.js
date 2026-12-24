@@ -52,5 +52,33 @@
     return mapa;
   }
 
-  PS.notas = { PRIMERA, ULTIMA, esNegra, octava, nombre, frecuencia, enTeclado, geometria, mapaCompases };
+  // 'F#4' -> 66. Acepta # y b, también dobles.
+  function midiDe(texto) {
+    const m = /^([A-G])(#{0,2}|b{0,2})(-?\d)$/.exec(texto);
+    if (!m) throw new Error(`Nota ilegible: ${texto}`);
+    const alteracion = m[2].length * (m[2][0] === 'b' ? -1 : 1);
+    return { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + alteracion + (Number(m[3]) + 1) * 12;
+  }
+
+  // Lista compacta 'inicio:duración:nota[:dedo]' separada por espacios. Conserva cómo se escribe cada nota.
+  PS.leerNotas = (texto, mano) => texto.trim().split(/\s+/).map((t) => {
+    const [inicio, duracion, nota, dedo] = t.split(':');
+    const n = { midi: midiDe(nota), inicio: +inicio, duracion: +duracion, mano, escrita: nota };
+    if (dedo) n.dedo = +dedo;
+    return n;
+  });
+
+  // Notas de la posición de cinco dedos (Do a Sol) a partir de 'dedo:duración'; '0' es silencio.
+  PS.porDedos = (mano, texto, inicio = 0) => {
+    const notas = [];
+    for (const t of texto.trim().split(/\s+/)) {
+      const [dedo, duracion] = t.split(':').map(Number);
+      const grado = mano === 'R' ? dedo - 1 : 5 - dedo;
+      if (dedo) notas.push({ midi: (mano === 'R' ? 60 : 48) + [0, 2, 4, 5, 7][grado], inicio, duracion, mano, dedo });
+      inicio += duracion;
+    }
+    return notas;
+  };
+
+  PS.notas = { midiDe, PRIMERA, ULTIMA, esNegra, octava, nombre, frecuencia, enTeclado, geometria, mapaCompases };
 })(globalThis);

@@ -1,2 +1,20 @@
 // Cartuchos que carga la app, en orden. Para agregar uno: crea su archivo y añade su nombre aquí.
-PianoStudio.indice = ['ejercicio_cinco_dedos.js'];
+PianoStudio.indice = [
+  'ejercicio_cinco_dedos.js',
+  'ejercicio_anular_menique.js',
+  'ejercicio_paso_pulgar.js',
+  'ejercicio_sincopa.js',
+  'leccion_1.js',
+  'leccion_2.js',
+  'leccion_3.js',
+  'leccion_4.js',
+  'leccion_5.js',
+  'leccion_6.js',
+  'leccion_7.js',
+  'leccion_8.js',
+  'leccion_9.js',
+  'cancion_la_maritza.js',
+  'cancion_interstellar.js',
+  'cancion_gymnopedie_1.js',
+  'cancion_preludio_bach.js',
+];
