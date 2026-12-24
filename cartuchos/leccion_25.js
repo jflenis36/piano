@@ -19,7 +19,7 @@ PianoStudio.registrar({
     },
     {
       titulo: 'El patrón: cinco notas seguras',
-      texto: 'La [[pentatonica]] de Do es **C D E G A**. No tiene los semitonos de la escala, así que ninguna choca fuerte con C, G, Am o F. Quédate en ellas y nada sonará mal.',
+      texto: 'La [[pentatonica]] de Do es **C D E G A**. No tiene los semitonos de la escala, así que ninguna choca fuerte con C, G, Am o F. Son un punto de partida seguro, no una garantía: también importan el ritmo y dónde descansas.',
     },
     {
       titulo: 'Notas de apoyo',
@@ -31,7 +31,7 @@ PianoStudio.registrar({
     },
     {
       titulo: 'La excepción: el silencio y la nota rara',
-      texto: 'Los buenos improvisadores callan mucho. Y si tocas una nota de fuera, no pares: muévete un semitono y sonará a propósito.',
+      texto: 'Los buenos improvisadores callan mucho. Y si tocas una nota de fuera, no pares: sigue hasta la nota vecina del acorde y sonará a propósito.',
     },
   ],
   escena: {

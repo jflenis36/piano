@@ -1,0 +1,93 @@
+PianoStudio.etapa(11, 'Acompañamiento y armonía aplicada', 'Usar los acordes para acompañar, enlazarlos con suavidad y armonizar melodías.', (L) => {
+  L('progresion', 'Progresiones que ya conoces', {
+    dia: 23, comp: 'progresiones funciones', por: 'Miles de canciones comparten unas pocas secuencias de acordes. Reconocerlas acelera todo.',
+    sec: [
+      ['Leer la progresión por funciones', 'I–V–vi–IV: casa, tensión, casa alternativa, salida. Como la rueda no descansa del todo, puede girar sin fin.'],
+      ['Otras muy usadas', 'I–vi–IV–V (baladas de los cincuenta). vi–IV–I–V (la misma rueda desde otro punto). ii–V–I (jazz). i–VII–VI–V en menor (cadencia andaluza).'],
+      ['Aprenderlas por grados', 'Si la guardas como números, la tocas en doce tonalidades. Si la guardas como Do-Sol-La-Fa, solo en una.'],
+    ],
+    patron: 'Pregunta en cada acorde: ¿reposa, sale o tira?',
+    matiz: [['contexto', 'Una progresión no pertenece a nadie. Lo que hace única a una canción es la melodía, el ritmo, el timbre y la letra.']],
+    oye: [['I–V–vi–IV', 'C3+E4+G4+C5:2 G2+D4+G4+B4:2 A2+C4+E4+A4:2 F2+C4+F4+A4:2 C3+E4+G4+C5:3', 84], ['ii–V–I', 'D3+D4+F4+A4:2 G2+D4+F4+B4:2 C3+C4+E4+G4:4', 84], ['Cadencia andaluza en La menor', 'A2+C4+E4+A4:2 G2+B3+D4+G4:2 F2+A3+C4+F4:2 E2+G#3+B3+E4:3', 84]],
+    explora: 'Mientras suena la primera, canta solo los bajos.',
+    guia: [['progresion_oido', { cuales: [0, 1] }, 'progresiones'], ['grado_acorde', { nivel: 1 }, 'funciones']], sola: [['progresion_oido', { cuales: [0, 1, 2, 3] }, 'progresiones'], ['grado_acorde', { nivel: 2 }, 'funciones']],
+    piano: 'Toca I–V–vi–IV en Do, en Sol y en Fa, pensando en números.',
+    usa: { obra: 'estudio_cuatro_acordes', texto: 'La progresión completa a dos manos.' },
+    q: [['vi–IV–I–V comparte acordes con…', ['I–V–vi–IV, empezando en otro punto', 'ii–V–I', 'Ninguna'], 0, 'Es la misma rueda.'], ['ii–V–I en Sol mayor es…', ['Am–D–G', 'Dm–G–C', 'Bm–E–A'], 0, 'Grados 2, 5 y 1 de Sol.']],
+  });
+  L('acompanar', 'Patrones de acompañamiento', {
+    dia: 24, comp: 'funciones progresiones', por: 'Con cuatro patrones puedes acompañar casi cualquier canción.',
+    sec: [
+      ['Cuatro texturas', '**Bloque**: todo junto, solemne. **Bajo y acorde**: un-chin, bailable. **Arpegio**: nota a nota, fluido. **Alberti**: grave-aguda-media-aguda, clásico. Mismos acordes, cuatro climas.'],
+      ['Elegir según la melodía', 'Melodía con muchas notas: acompañamiento quieto. Melodía con notas largas: acompañamiento con movimiento. Se turnan para hablar.'],
+      ['El registro', 'En las octavas graves, las terceras suenan turbias. Deja abajo octavas y quintas; pon las terceras del Do3 hacia arriba, más o menos.'],
+      ['Los estilos de tu Yamaha', 'Los STYLE tocan un acompañamiento automático con los acordes que haces en la izquierda. Son divertidos para practicar tiempo, pero también debes poder hacerlo tú.'],
+    ],
+    patron: 'Bajo en los tiempos fuertes, acorde en los débiles; cambia de acorde a tiempo aunque pierdas una nota del relleno.',
+    matiz: [['estilo', 'Bossa, tango, vals, balada o reguetón tienen patrones propios. El patrón es parte del estilo tanto como los acordes.']],
+    oye: [['Bloque', 'C3+E3+G3:4 F3+A3+C4:4', 96], ['Bajo y acorde', 'C3 E3+G3 E3+G3 E3+G3 F2 A3+C4 A3+C4 A3+C4', 96], ['Alberti', 'C3:.5 G3:.5 E3:.5 G3:.5 C3:.5 G3:.5 E3:.5 G3:.5 C3:.5 A3:.5 F3:.5 A3:.5 C3:.5 A3:.5 F3:.5 A3:.5 C3+E3+G3:2', 96]],
+    explora: 'Cambia de patrón sin cambiar de acorde. ¿Cuál le va mejor a una canción lenta?',
+    guia: [['funcion', { nivel: 1 }, 'funciones'], ['progresion_oido', { cuales: [0, 1, 2] }, 'progresiones']], sola: [['funcion', { nivel: 2 }, 'funciones'], ['progresion_oido', { cuales: [0, 1, 2, 3] }, 'progresiones']],
+    piano: 'Toca I–V–vi–IV con los cuatro patrones, dos vueltas de cada uno, sin parar entre ellos.',
+    usa: { ejercicio: 'ejercicio_arpegio', texto: 'El patrón arpegiado, mano por mano.' },
+    q: [['La melodía tiene muchas notas rápidas. ¿Qué acompañamiento conviene?', ['Uno también muy movido', 'Uno más quieto', 'Ninguno'], 1, 'Así se entienden las dos cosas.'], ['¿Por qué evitar terceras en lo más grave?', ['Son difíciles', 'Suenan turbias', 'No existen ahí'], 1, 'Sus armónicos se amontonan.']],
+  });
+  L('conduccion_voces', 'Conducción de voces', {
+    comp: 'progresiones inversiones', meta: 'Enlazar acordes moviendo lo mínimo.',
+    por: 'La armonía suena fluida cuando cada nota va a la más cercana, como personas que cambian de asiento sin correr.',
+    sec: [
+      ['Tres reglas prácticas', '1. Si dos acordes comparten una nota, **déjala quieta**. 2. Mueve las demás a la nota más cercana. 3. La sensible sube a la tónica cuando el acorde resuelve.'],
+      ['Un ejemplo', 'Do-Mi-Sol → Do-Fa-La: el Do se queda, Mi sube a Fa y Sol a La. Total: tres semitonos entre todas las voces. Saltando a Fa-La-Do serían quince.'],
+      ['El bajo es otra cosa', 'El bajo puede saltar: cuartas y quintas en el bajo suenan firmes. Las reglas de cercanía son sobre todo para las voces de arriba.'],
+      ['Quintas y octavas paralelas', 'En el estilo coral clásico se evita que dos voces se muevan juntas a distancia de quinta u octava: pierden independencia.'],
+    ],
+    patron: 'Nota común quieta, el resto al vecino más próximo.',
+    matiz: [['estilo', 'Las quintas paralelas son un «error» en un coral de Bach y el sonido mismo del rock, de Debussy o de mucha música medieval.'], ['contexto', 'A veces quieres un salto: la voz de arriba es melodía y manda.']],
+    escena: { tipo: 'teclado', marcas: [60, 64, 67] }, pruebas: [{ rotulo: 'I: Do-Mi-Sol', marcas: [60, 64, 67] }, { rotulo: 'IV: Do-Fa-La', marcas: [60, 65, 69] }, { rotulo: 'V: Si-Re-Sol', marcas: [59, 62, 67] }],
+    oye: [['A saltos', 'C3+C4+E4+G4:2 F3+F4+A4+C5:2 G3+G4+B4+D5:2 C3+C4+E4+G4:3'], ['Bien conducido', 'C3+C4+E4+G4:2 F3+C4+F4+A4:2 G3+B3+D4+G4:2 C3+C4+E4+G4:3']],
+    explora: 'Sigue solo la voz del medio en las dos versiones.',
+    guia: [['voces', { nivel: 0 }, 'progresiones'], ['inversion', {}, 'inversiones']], sola: [['voces', { nivel: 2 }, 'progresiones'], ['inversion', { nivel: 2 }, 'inversiones']],
+    piano: 'Enlaza I–vi–IV–V–I en Do empezando en primera inversión. Ningún dedo debe saltar más de una tercera.',
+    usa: { ejercicio: 'ejercicio_inversiones', texto: 'Domina las tres posiciones antes de enlazar.' },
+    q: [['Do mayor y La menor comparten…', ['Una nota', 'Dos notas', 'Ninguna'], 1, 'Do y Mi: solo se mueve Sol a La.'], ['¿Dónde suelen ser bienvenidos los saltos?', ['En el bajo', 'En la voz del medio', 'En todas'], 0, 'Cuartas y quintas en el bajo dan firmeza.'], ['¿Las quintas paralelas son siempre un error?', ['Sí', 'No: depende del estilo', 'Solo en el piano'], 1, 'Es una norma del estilo coral clásico.']],
+  });
+  L('septimas', 'Acordes de séptima', {
+    comp: 'septimas', meta: 'Construir y usar los cinco tipos más comunes de séptima.',
+    por: 'La [[septima]] convierte un acorde estable en uno que se mueve, o en uno más rico.',
+    sec: [
+      ['Una tercera más', 'Añade otra tercera encima de la tríada: ahora hay cuatro notas. El tipo depende de la tríada y de si la séptima mide 11 semitonos (mayor) o 10 (menor).'],
+      ['Los cinco', '**Cmaj7**: mayor + 7.ª mayor; luminoso. **C7**: mayor + 7.ª menor; tira. **Cm7**: menor + 7.ª menor; suave. **Cm7♭5**: disminuida + 7.ª menor; inquieto. **C°7**: disminuida + 7.ª disminuida (9 semitonos); máxima tensión.'],
+      ['Dónde nacen', 'En la escala mayor: Imaj7, ii7, iii7, IVmaj7, **V7**, vi7, viiø7. Solo **uno** es de tipo dominante: el V. Por eso, al oír un acorde 7, sospechas de quién es dominante.'],
+      ['El tritono del V7', 'En G7, Si y Fa forman un tritono. Si sube a Do y Fa baja a Mi: el acorde de Do. Esa contracción es el motor de la música tonal.'],
+      ['Cómo tocarlos', 'Son cuatro notas y dos manos. Pon la fundamental abajo y, en la derecha, tercera y séptima: son las **notas guía**. La quinta puede omitirse.'],
+    ],
+    patron: '«maj7» = 11 semitonos. «7» a secas = 10. La m se refiere a la **tercera**, no a la séptima.',
+    matiz: [['estilo', 'En la armonía clásica la séptima se prepara y se resuelve. En el jazz un maj7 puede ser el descanso, y en el blues hasta la tónica es un acorde 7.']],
+    escena: { tipo: 'teclado', marcas: [60, 64, 67, 70] }, pruebas: [{ rotulo: 'Cmaj7', marcas: [60, 64, 67, 71] }, { rotulo: 'C7', marcas: [60, 64, 67, 70] }, { rotulo: 'Cm7', marcas: [60, 63, 67, 70] }, { rotulo: 'Cm7♭5', marcas: [60, 63, 66, 70] }, { rotulo: 'C°7', marcas: [60, 63, 66, 69] }],
+    oye: [['Los cinco tipos', 'C4+E4+G4+B4:2 C4+E4+G4+Bb4:2 C4+Eb4+G4+Bb4:2 C4+Eb4+Gb4+Bb4:2 C4+Eb4+Gb4+A4:2'], ['G7 resuelve en C', 'G3+B3+F4+G4:3 C3+C4+E4+G4:3'], ['ii7–V7–Imaj7', 'D3+C4+F4+A4:2 G2+B3+F4+G4:2 C3+B3+E4+G4:4']],
+    explora: 'En el segundo ejemplo canta el Si y síguelo hasta el Do. Después sigue el Fa hasta el Mi.',
+    guia: [['cifrado', { tipos: ['7', 'maj7', 'm7'], nivel: 0 }], ['acorde_oido', { tipos: ['7', 'maj7'] }]], sola: [['cifrado', { tipos: ['7', 'maj7', 'm7', 'm7b5', 'dim7'], nivel: 1 }], ['acorde_construir', { tipos: ['7', 'maj7', 'm7'], nivel: 1 }], ['acorde_oido', { tipos: ['7', 'maj7', 'm7'] }]],
+    piano: 'Toca ii7–V7–Imaj7 en Do con solo tres notas: fundamental en la izquierda; tercera y séptima en la derecha.',
+    q: [['¿En qué grado aparece el único acorde 7 dominante de la escala mayor?', ['I', 'IV', 'V'], 2, 'Por eso anuncia la tónica.'], ['Cm7 tiene…', ['Tercera menor y séptima menor', 'Tercera mayor y séptima menor', 'Tercera menor y séptima mayor'], 0, 'Do-Mi♭-Sol-Si♭.'], ['Las notas guía son…', ['Fundamental y quinta', 'Tercera y séptima', 'Las dos más graves'], 1, 'Definen el tipo de acorde.']],
+  });
+  L('armonizar', 'Armonizar una melodía', {
+    comp: 'funciones progresiones', meta: 'Elegir acordes para una melodía dada.',
+    por: 'Aquí la teoría se vuelve una decisión tuya.',
+    sec: [
+      ['Paso 1: la casa', 'Averigua la tonalidad: nota final, armadura y notas alteradas.'],
+      ['Paso 2: las notas importantes', 'No armonices cada nota. Mira las de tiempo fuerte y las largas. Las demás suelen ser **de paso** (unen dos notas del acorde) o **bordaduras** (van a la vecina y vuelven).'],
+      ['Paso 3: candidatos', 'Una nota pertenece a tres tríadas de la escala. Un Mi en Do mayor puede ser el 3 de C, la fundamental de Em o la quinta de Am. Los tres sirven; suenan distinto.'],
+      ['Paso 4: el final primero', 'Decide la cadencia y luego rellena hacia atrás con funciones. Un acorde por compás suele bastar.'],
+      ['Paso 5: el oído decide', 'Toca, escucha, cambia. Prueba la sustitución más sencilla: vi por I, o ii por IV. Comparten dos notas.'],
+    ],
+    patron: 'Nota fuerte ∈ acorde. Cambios de acorde en tiempo fuerte. Final: V–I.',
+    matiz: [['contexto', 'Una nota fuerte que no pertenece al acorde (apoyatura) también es válida: crea una tensión que se resuelve. Muchas melodías emocionan por eso.']],
+    escena: { tipo: 'teclado', marcas: [64] }, pruebas: [{ rotulo: 'Mi en Do mayor', marcas: [60, 64, 67] }, { rotulo: 'Mi en Mi menor', marcas: [64, 67, 71] }, { rotulo: 'Mi en La menor', marcas: [57, 60, 64] }],
+    oye: [['Melodía sola', 'E4 G4 F4 E4 D4 E4 F4 D4 C4:4', 92], ['Con I–V–I', 'C3+E4 G4 F4 E4 G2+D4 E4 F4 D4 C3+C4:4', 92], ['Con vi–ii–V–I', 'A2+E3+E4 G4 F4 E4 D3+A3+D4 E4 G2+B3+F4 D4 C3+G3+C4:4', 92]],
+    explora: 'Misma melodía, dos armonías. ¿Qué cambia en ti al oírlas?',
+    guia: [['grado_acorde', { nivel: 1 }, 'funciones'], ['funcion', { nivel: 1 }, 'funciones']], sola: [['funcion', { nivel: 2 }, 'funciones'], ['progresion_oido', { cuales: [0, 1, 2, 3, 4, 5] }, 'progresiones'], ['voces', { nivel: 1 }, 'progresiones']],
+    piano: 'Inventa cuatro compases con cinco dedos en Do y ponles dos armonías distintas.',
+    usa: { cuaderno: true, texto: 'Guarda tu melodía en el Cuaderno de ideas y armonízala.' },
+    q: [['¿Cuántas tríadas de la escala mayor contienen una misma nota?', ['Una', 'Tres', 'Siete'], 1, 'Puede ser su fundamental, su tercera o su quinta.'], ['¿Hay que armonizar cada nota?', ['Sí', 'No: basta con las importantes', 'Solo las negras'], 1, 'Las notas de paso no necesitan acorde propio.'], ['¿Qué acorde puede sustituir con suavidad al IV?', ['ii', 'V', 'vii°'], 0, 'Comparten dos notas y función.']],
+  });
+});

@@ -12,7 +12,7 @@ PianoStudio.registrar({
   secciones: [
     {
       titulo: 'Las negras son tu mapa',
-      texto: 'Las teclas negras forman grupos de 2 y de 3 que se alternan. Puedes sentirlos con los dedos y con los ojos cerrados: por eso un pianista no mira.',
+      texto: 'Las teclas negras forman grupos de 2 y de 3 que se alternan. Puedes sentirlos con los dedos y con los ojos cerrados: por eso un pianista puede orientarse sin mirar todo el tiempo.',
     },
     {
       titulo: 'El patrón',

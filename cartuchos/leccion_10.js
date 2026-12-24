@@ -15,7 +15,7 @@ PianoStudio.registrar({
   secciones: [
     {
       titulo: 'Dos notas a la vez',
-      texto: 'Cuando dos notas suenan juntas, tu oído compara sus ondas. Si coinciden a menudo, descansan: es una [[consonancia]]. Si casi nunca coinciden, hay tensión: es una [[disonancia]].',
+      texto: 'Cuando dos notas suenan juntas, tu oído compara sus ondas. Si coinciden a menudo, descansan: es una [[consonancia]]. Si casi nunca coinciden, solemos oír tensión: es una [[disonancia]].',
     },
     {
       titulo: 'El patrón: números pequeños',

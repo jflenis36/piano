@@ -1,0 +1,65 @@
+PianoStudio.etapa(12, 'Técnica e interpretación intermedia', 'Controlar volumen, saltos, velocidad y pedal al servicio de la música.', (L) => {
+  L('dinamica', 'Dinámica: velocidad, no fuerza', {
+    dia: 28, comp: 'expresion signos', por: 'Con las mismas notas puedes susurrar o proclamar. La diferencia está en cómo llega el dedo.',
+    sec: [
+      ['Lo que mide tu teclado', 'El PSR-E383 mide **qué tan rápido** baja la tecla. Seguir empujando en el fondo no agrega nada. Para sonar fuerte, deja caer más peso con más velocidad; para sonar suave, acompaña la tecla despacio.'],
+      ['Crecer es repartir', 'En un crescendo de ocho notas casi todos llegan al máximo en la cuarta. Empieza **más suave** de lo que crees y guarda la última.'],
+      ['Un mapa de volumen', 'Antes de tocar decide dónde está el punto más alto de la frase. Todo antes va hacia ahí y todo después se aleja.'],
+      ['Limitación honesta', 'Sin cable, la app no sabe con qué fuerza tocas. Grábate o usa la autoevaluación. Con USB-MIDI sí se mide la velocidad de cada tecla.'],
+    ],
+    patron: 'Volumen = velocidad de la tecla. Expresión = cómo cambia ese volumen en el tiempo.',
+    matiz: [['simplificacion', '«Subir, crecer; bajar, disminuir» es un buen comienzo, no una ley. Un punto alto tocado muy suave puede ser lo más intenso de la pieza.']],
+    oye: [['Crece demasiado pronto', 'C4?:1 D4!:1 E4!:1 F4!:1 G4!:1 A4!:1 G4!:2', 108], ['Una frase con forma', 'C4?:1 D4?:1 E4:1 F4:1 G4:1 A4!:1 G4:1 E4?:2', 108]],
+    explora: 'Oye ambas y levanta la mano cuando sientas el punto más alto.',
+    guia: [['dinamica_oido', {}, 'expresion'], ['signo', { grupo: 'dinamica' }, 'signos']], sola: [['dinamica_oido', {}, 'expresion'], ['signo', { grupo: 'dinamica' }, 'signos'], ['signo', { grupo: 'expresion' }, 'signos']],
+    piano: 'Toca la misma nota diez veces, de casi nada a muy fuerte, en diez escalones iguales. Luego baja.',
+    usa: { ejercicio: 'ejercicio_dinamica', texto: 'El mismo motivo, de suave a fuerte.' },
+    q: [['Ya bajaste la tecla. ¿Apretar más la hace sonar más?', ['Sí', 'No: cuenta la velocidad con que bajó', 'Solo en las graves'], 1, 'Después del ataque ya no puedes subir el volumen.'], ['En un crescendo largo, lo más importante es…', ['Empezar suave', 'Tocar más rápido', 'Usar pedal'], 0, 'Necesitas espacio para crecer.']],
+  });
+  L('arpegios_velocidad', 'Arpegios, saltos, velocidad y resistencia', {
+    comp: 'postura inversiones', meta: 'Moverte lejos y rápido sin ponerte rígido.',
+    por: 'La velocidad aparece cuando sobran movimientos que quitar, no cuando se añade esfuerzo.',
+    sec: [
+      ['Arpegios', 'La mano no se estira como un compás: el **brazo la lleva** y la muñeca dibuja un arco. El pulgar pasa como en la escala, pero la distancia es mayor: desplaza el antebrazo.'],
+      ['Saltos', 'Prepara la forma de la mano en el aire y mira el destino. Practica en silencio: salta, toca la superficie, comprueba, y solo entonces hunde.'],
+      ['Notas repetidas', 'Repetir con el mismo dedo rápido cansa. Cambia de dedo (3-2-1) o aprovecha el rebote de la muñeca.'],
+      ['Velocidad', 'Toca un grupo corto a velocidad final y párate; después el siguiente grupo; luego únelos. Es más útil que subir de a poco sin fin, y ambas cosas se complementan.'],
+      ['Resistencia y límites', 'Si el antebrazo arde, estás acumulando tensión. Suelta el brazo **entre** grupos. Ante dolor, para ese día. Ningún ejercicio merece una lesión.'],
+    ],
+    patron: 'Dedos para la articulación, muñeca para la forma, brazo para la distancia.',
+    matiz: [['estilo', 'Hay escuelas que insisten en los dedos y otras en el peso y la rotación. Pruébalas y quédate con lo que suene bien y no duela.']],
+    escena: { tipo: 'postura' }, pruebas: [],
+    oye: [['Arpegio de Do en dos octavas', 'C4:.5 E4:.5 G4:.5 C5:.5 E5:.5 G5:.5 C6:1 G5:.5 E5:.5 C5:.5 G4:.5 E4:.5 C4:2', 88], ['Salto de bajo a acorde', 'C2 E3+G3+C4 C2 E3+G3+C4 F2 F3+A3+C4 G2 F3+G3+B3 C2+E3+G3+C4:2', 88]],
+    explora: 'Mueve el brazo por encima del teclado siguiendo el arpegio, sin tocar. ¿Llega cómodo a las dos puntas?',
+    guia: [['inversion', { nivel: 1 }, 'inversiones'], ['concepto', {}, 'postura']], sola: [['inversion', { nivel: 2 }, 'inversiones'], ['concepto', {}, 'postura']],
+    piano: 'Arpegio de Do con 1-2-3-1-2-3-5. Diez veces lento y tres un poco más rápido. Suelta el brazo entre cada una.',
+    usa: { obra: 'cancion_preludio_bach', texto: 'Todo el preludio es un arpegio que respira.' },
+    q: [['Tu mano se tensa en un arpegio amplio. ¿Qué cambias?', ['Estiro más los dedos', 'Dejo que el brazo lleve la mano', 'Toco más fuerte'], 1, 'La distancia la recorre el brazo.'], ['¿Cómo ayuda cambiar de dedo en notas repetidas?', ['Suena más agudo', 'Da tiempo a que cada dedo se recupere', 'No ayuda'], 1, 'Reparte el esfuerzo.'], ['Te arde el antebrazo tocando rápido. Eso indica…', ['Que progresas', 'Tensión acumulada: paro y suelto', 'Que debo seguir un poco más'], 1, 'La señal es para detenerse.']],
+  });
+  L('pedal_rubato', 'Pedal y rubato', {
+    comp: 'pedal_estilo', meta: 'Unir armonías con el pedal sin ensuciar y mover el tiempo con criterio.',
+    por: 'Son los dos recursos que más carácter dan y los que más se usan mal.',
+    sec: [
+      ['Qué hace el pedal de resonancia', 'Mantiene sonando las notas aunque sueltes las teclas. Tu PSR-E383 tiene entrada para un pedal **opcional** (como el Yamaha FC5). Sin él puedes estudiar todo esto con el oído y uniendo con los dedos.'],
+      ['El cambio sincopado', 'Se levanta **justo cuando** suena el acorde nuevo y se vuelve a pisar inmediatamente después. Nunca a la vez hacia abajo: atraparías el acorde anterior.'],
+      ['Cuándo cambiar', 'Regla de partida: cada vez que cambia la armonía. Después escucha: si se enturbia, cambia más; si se corta, menos.'],
+      ['Rubato', '[[rubato|Rubato]] es tiempo flexible: te demoras en una nota y recuperas después. No es tocar inestable. Antes de moverlo, debes poder tocarlo **exacto**.'],
+    ],
+    patron: 'Pie: arriba con el acorde nuevo, abajo un instante después. Tiempo: lo que tomas en un sitio se siente equilibrado en el conjunto.',
+    matiz: [['estilo', 'En Bach se usa poco pedal y poco rubato. En Chopin ambos son esenciales. En el impresionismo se mezclan armonías a propósito.'], ['simplificacion', '«Devolver» el tiempo robado es una imagen útil; en la práctica la compensación no es matemática.']],
+    escena: { tipo: 'ritmo' }, pruebas: [],
+    oye: [['Sin pedal', 'C3:.5/.4 G3:.5/.4 E4:.5/.4 G4:.5/.4 F3:.5/.4 C4:.5/.4 A4:.5/.4 C5:.5/.4', 76], ['Cambio con cada armonía', 'C3:.5/2 G3:.5/1.5 E4:.5/1 G4:.5/.5 F3:.5/2 C4:.5/1.5 A4:.5/1 C5:.5/.5', 76], ['Sin cambiar: turbio', 'C3:.5/6 G3:.5/6 E4:.5/6 G4:.5/6 D3:.5/5 A3:.5/5 F4:.5/5 A4:.5/5 G3:.5/4 B3:.5/4 D4:.5/4 G4:.5/4', 76]],
+    explora: 'Oye los tres. En el turbio, trata de decir cuándo empezó el problema.',
+    guia: [['concepto']], sola: [['concepto']],
+    piano: 'Sin pedal: une cuatro acordes solo con los dedos, soltando lo más tarde posible. Con pedal, si lo tienes: «toco–subo–bajo».',
+    usa: { obra: 'cancion_gymnopedie_1', texto: 'Piensa dónde cambiarías el pedal en cada compás.' },
+    q: [
+      ['¿Cuándo se levanta el pedal en un cambio de armonía?', ['Un compás antes', 'Justo al sonar el acorde nuevo', 'Al final de la pieza'], 1, 'Y se vuelve a pisar enseguida.'],
+      ['Todo suena borroso. ¿Qué haces?', ['Piso más a fondo', 'Cambio el pedal más a menudo', 'Toco más rápido'], 1, 'Se están acumulando armonías.'],
+      ['Tocar con rubato exige primero…', ['Tener pedal', 'Poder tocarlo con pulso exacto', 'Tocar fuerte'], 1, 'Flexible no es inseguro.'],
+      ['¿Dónde esperas menos pedal?', ['Bach', 'Chopin', 'Debussy'], 0, 'La claridad de las voces es prioritaria.'],
+      ['Sin pedal de resonancia puedes unir acordes…', ['De ningún modo', 'Soltando cada tecla lo más tarde posible', 'Subiendo el volumen'], 1, 'Se llama legato de dedos.'],
+      ['Mezclar armonías con el pedal es…', ['Siempre un error', 'Un recurso en algunos estilos', 'Imposible'], 1, 'Debussy lo usa como color.'],
+    ],
+  });
+});

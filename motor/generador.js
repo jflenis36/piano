@@ -22,6 +22,8 @@
     };
   }
 
+  PS.azar = azar;
+
   const SIGNO = { '-1': 'b', 0: '', 1: '#' };
   // Grado absoluto (0 = C0) a nota escrita según la armadura.
   function nota(grado, tono, alterar) {
