@@ -84,10 +84,14 @@
       this._avisar('cartucho', { cartucho });
     }
 
-    // Repite del compás a al b, ambos incluidos. Sin argumentos toca la pieza completa una vez.
-    fijarBucle(a, b) {
+    // Del compás a al b, ambos incluidos, en bucle o una sola vez. Sin argumentos toca la pieza completa una vez.
+    fijarBucle(a, b, unaVez = false) {
       this.detener();
-      this.bucle = a ? { a, b } : null;
+      this.bucle = a ? { a, b, unaVez } : null;
+    }
+
+    get repite() {
+      return !!this.bucle && !this.bucle.unaVez;
     }
 
     // Tramo activo de la pieza, en negras.
@@ -104,7 +108,7 @@
       const suena = this.modo === 'guia';
       const retraso = suena ? this.audio.ctx.outputLatency || 0 : 0;
       const lineal = suena ? this.transporte.posicionEn(this.audio.ahora() - retraso) : this.pausa ?? 0;
-      const vuelta = this.bucle ? Math.max(0, Math.floor(lineal / (b - a))) : 0;
+      const vuelta = this.repite ? Math.max(0, Math.floor(lineal / (b - a))) : 0;
       return { lineal, vuelta, pieza: a + lineal - vuelta * (b - a), a, b, suena };
     }
 
@@ -173,7 +177,7 @@
       }
       const { a, b, tipo } = this.tramo;
       if (desde < 0) PS.pulsosEntre(desde, Math.min(hasta, 0), tipo, null).forEach((p) => clic(p, 0));
-      const fin = this.bucle ? Infinity : b - a;
+      const fin = this.repite ? Infinity : b - a;
       for (const tr of PS.tramosDeBucle(desde, Math.min(hasta, fin), a, b)) {
         PS.pulsosEntre(tr.desde, tr.hasta, tipo, this.mapa).forEach((p) => clic(p, tr.suma));
         for (const n of this.cartucho.notas) {

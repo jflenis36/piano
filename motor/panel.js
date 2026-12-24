@@ -1,4 +1,4 @@
-// Fase 1: panel frontal del Yamaha PSR-E383. Distribución tomada de la foto oficial y funciones del manual
+// Panel frontal del Yamaha PSR-E383. Distribución tomada de la foto oficial y funciones del manual
 // (ver docs/psr-e383.md). Solo aparecen controles que existen.
 (function (g) {
   const PS = (g.PianoStudio = g.PianoStudio || {});
@@ -100,33 +100,82 @@
     ['+ y -', ['mas', 'menos', 'masSi', 'menosNo'], 'Hay dos pares: + y - eligen un elemento; +/YES y -/NO cambian su valor.'],
   ];
 
-  const PASOS = [
-    {
+  const LISTO = ['001 Piano', 'MAIN VOICE'];
+  // Preparaciones que un día de la ruta puede pedir. sub: [botón, instrucción, pantalla 1, pantalla 2].
+  const PASOS = {
+    volumen: () => ({
+      titulo: 'Ajusta el volumen',
+      sub: [['volumen', 'Gira **MASTER VOLUME** hasta la mitad.', ...LISTO]],
+    }),
+    piano: () => ({
       titulo: 'Elige la voz 001, piano de cola',
-      sub: [['piano', 'Pulsa **PORTABLE GRAND**. Queda la voz 001, *Live! Concert Grand Piano*, sin buscar en VOICE.', '001 Piano', 'MAIN VOICE']],
-    },
-    {
+      sub: [['piano', 'Pulsa **PORTABLE GRAND**. Queda la voz 001, *Live! Concert Grand Piano*, sin buscar en VOICE.', ...LISTO]],
+    }),
+    limpio: () => ({
+      titulo: 'Comprueba que suena un solo piano',
+      nota: 'Si oyes dos instrumentos a la vez, DUAL o SPLIT están encendidos.',
+      sub: [['dual', 'Toca una tecla grave y una aguda. Si suenan dos voces, pulsa **DUAL** o **SPLIT** otra vez para apagarlo.', ...LISTO]],
+    }),
+    touch: () => ({
       titulo: 'Comprueba la sensibilidad al tacto',
       nota: 'En tu teclado no hay botón TOUCH: es la función 004, [[touch_response]].',
       sub: [
         ['funcion', 'Pulsa **FUNCTION**.', 'FUNCTION', ''],
         ['mas', 'Pulsa **+** hasta llegar a la **004**, Touch Response.', '004', 'Touch Resp.'],
         ['masSi', 'Con **+/YES** o **-/NO** déjala en **Medium**. Si dice Off, todas las notas suenan igual.', '004', 'Medium'],
-        ['funcion', 'Pulsa **FUNCTION** otra vez para salir.', '001 Piano', 'MAIN VOICE'],
+        ['funcion', 'Pulsa **FUNCTION** otra vez para salir.', ...LISTO],
       ],
-    },
-    {
-      titulo: 'Pon el tempo en 60 BPM',
-      nota: '60 [[bpm]] es un [[pulso]] por segundo. Deja apagado su metrónomo: ya suena el de la app.',
+    }),
+    comparar_tacto: () => ({
+      titulo: 'Oye qué hace Touch Response',
+      nota: 'La función 004, [[touch_response]], decide si tocar más fuerte suena más fuerte.',
+      sub: [
+        ['funcion', 'Pulsa **FUNCTION** y con **+** llega a la **004**.', '004', 'Touch Resp.'],
+        ['menosNo', 'Con **+/YES** o **-/NO** ponla en **Off**. Toca una tecla suave y luego fuerte: suena igual.', '004', 'Off'],
+        ['masSi', 'Vuelve a **Medium** y repite: ahora tu dedo decide el volumen.', '004', 'Medium'],
+        ['funcion', 'Pulsa **FUNCTION** otra vez para salir.', ...LISTO],
+      ],
+    }),
+    tempo: (n) => ({
+      titulo: `Pon el tempo en ${n} BPM`,
+      nota: `${n} [[bpm]] son ${n} golpes de [[pulso]] por minuto. Deja apagado su metrónomo: ya suena el de la app.`,
       sub: [
         ['tempo', 'Pulsa **TEMPO/TAP**. La pantalla muestra el tempo.', 'TEMPO', ''],
-        ['menosNo', 'Baja con **-/NO** o sube con **+/YES** hasta **060**.', 'TEMPO', '060'],
-        ['shift2', 'Pulsa **SHIFT** para volver a la pantalla principal.', '001 Piano', 'MAIN VOICE'],
+        ['menosNo', `Baja con **-/NO** o sube con **+/YES** hasta **${String(n).padStart(3, '0')}**.`, 'TEMPO', String(n).padStart(3, '0')],
+        ['shift2', 'Pulsa **SHIFT** para volver a la pantalla principal.', ...LISTO],
       ],
-    },
-  ];
+    }),
+    metronomo: () => ({
+      titulo: 'Oye el metrónomo de tu Yamaha',
+      sub: [
+        ['metronomo', 'Pulsa **METRONOME**. Camina o da golpes con el pie durante ocho pulsos.', ...LISTO],
+        ['metronomo', 'Pulsa **METRONOME** otra vez para apagarlo. En la práctica suena el de la app.', ...LISTO],
+      ],
+    }),
+    transpose: () => ({
+      titulo: 'Comprueba que nada está transportado',
+      nota: 'No hay botón TRANSPOSE: es la función 001. En otro valor, cada tecla sonaría como otra nota.',
+      sub: [
+        ['funcion', 'Pulsa **FUNCTION** y con **+** o **-** llega a la **001**, Transpose.', '001', 'Transpose'],
+        ['masSi', 'Debe decir **0**. Si no, pulsa **+/YES** y **-/NO** a la vez para volver al valor inicial.', '001', '00'],
+        ['funcion', 'Pulsa **FUNCTION** otra vez para salir.', ...LISTO],
+      ],
+    }),
+    dual: () => ({
+      titulo: 'Prueba una segunda voz',
+      nota: 'Sirve para oír cómo se funden las notas de un acorde.',
+      sub: [
+        ['dual', 'Pulsa **DUAL** y toca Do, Mi y Sol juntos. Suenan dos instrumentos a la vez.', 'DUAL', ''],
+        ['dual', 'Pulsa **DUAL** otra vez para volver al piano solo.', ...LISTO],
+      ],
+    }),
+  };
+  PS.pasosPanel = PASOS;
+  // 'piano' o ['tempo', 60] -> paso completo.
+  const armar = (lista) => lista.map((x) => (Array.isArray(x) ? PASOS[x[0]](x[1]) : PASOS[x]()));
 
-  PS.montarPanel = (raiz, { alTerminar }) => {
+  PS.montarPanel = (raiz, { alTerminar, pasos = ['piano', 'touch', ['tempo', 60]], rotulo = 'Mi Yamaha está listo →', obligatorio = false }) => {
+    const lista = armar(pasos);
     raiz.innerHTML = `
       <section class="tarjeta panel-yamaha">
         <div class="cabeza"><h2>Panel de tu PSR-E383</h2><p class="tenue">Toca cualquier botón para saber qué hace.</p></div>
@@ -137,9 +186,9 @@
       </section>
       <section class="tarjeta lista-hoy">
         <h2>Prepara tu Yamaha</h2>
-        <ol>${PASOS.map((p, i) => `<li data-paso="${i}"><h3>${p.titulo}</h3>${p.nota ? `<p class="tenue">${PS.conGlosario(p.nota)}</p>` : ''}
+        <ol>${lista.map((p, i) => `<li data-paso="${i}"><h3>${p.titulo}</h3>${p.nota ? `<p class="tenue">${PS.conGlosario(p.nota)}</p>` : ''}
           ${p.sub.map(([, t], j) => `<label class="subpaso" data-sub="${j}"><input type="checkbox"><span>${t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>')}</span></label>`).join('')}</li>`).join('')}</ol>
-        <button type="button" class="listo">Mi Yamaha está listo → Ir a Calentamiento</button>
+        <button type="button" class="listo">${rotulo}</button>
       </section>`;
     const general = raiz.querySelector('.vista-general');
     const detalle = raiz.querySelector('.detalle');
@@ -178,12 +227,13 @@
       s.querySelector('.lcd2').textContent = b;
     });
 
-    const subs = PASOS.flatMap((p, i) => p.sub.map((s, j) => ({ s, el: raiz.querySelector(`[data-paso="${i}"] [data-sub="${j}"]`) })));
+    const subs = lista.flatMap((p, i) => p.sub.map((s, j) => ({ s, el: raiz.querySelector(`[data-paso="${i}"] [data-sub="${j}"]`) })));
     function seguir() {
       const k = subs.findIndex(({ el }) => !el.firstElementChild.checked);
       subs.forEach(({ el }, i) => el.classList.toggle('ahora', i === k));
       raiz.querySelectorAll('[data-paso]').forEach((li) => li.classList.toggle('hecho', [...li.querySelectorAll('input')].every((x) => x.checked)));
       raiz.querySelector('.listo').classList.toggle('pulsa', k < 0);
+      raiz.querySelector('.listo').disabled = obligatorio && k >= 0;
       if (k < 0) {
         explica.textContent = 'Todo listo. Toca una tecla en tu Yamaha: debe sonar un piano que responde a tu fuerza.';
         return;

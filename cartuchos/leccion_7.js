@@ -1,34 +1,77 @@
+// Día 7 de la ruta guiada.
 PianoStudio.registrar({
-  id: 'leccion_7',
+  id: 'dia_7',
   tipo: 'leccion',
-  titulo: 'Pulso, compás y síncopa',
-  nivel: 0,
-  laboratorio: [45, 46],
+  dia: 7,
+  nivel: 1,
+  titulo: 'La clave de Fa',
+  objetivo: 'Leer con la mano izquierda y unir las dos claves en el gran pentagrama.',
+  minutos: [1, 8, 12, 10, 12],
+  setup: ['piano', 'limpio'],
+  calentamiento: [
+    { ejercicio: 'ejercicio_cinco_dedos', bpm: 70, reps: 3 },
+    { ejercicio: 'ejercicio_anular_menique', bpm: 50, reps: 2 },
+  ],
   secciones: [
     {
-      titulo: 'El latido',
-      texto: 'El [[pulso]] es el latido regular. Su velocidad se mide en [[bpm]]: a 60, cada pulso dura un segundo, y esa es la velocidad que pusiste hoy en tu Yamaha.',
+      titulo: 'Otra clave, el mismo sistema',
+      texto: 'La izquierda toca notas [[grave|graves]] que en clave de Sol necesitarían muchas rayitas. Para eso existe la [[clave]] de Fa: sus dos puntos abrazan la cuarta línea, y esa línea es **Fa**.',
     },
     {
-      titulo: 'El patrón: grupos con acento',
-      texto: 'Los pulsos se agrupan en compases. En un [[compas]] de 4/4 cuentas «UNO, dos, tres, cuatro». Una [[negra]] dura un pulso; una blanca, dos; una redonda, cuatro; una corchea, medio.',
+      titulo: 'El patrón: el espejo del Do central',
+      texto: 'Las dos claves se escriben una sobre otra y forman el [[gran_pentagrama]]. El [[do_central]] queda justo en medio: una rayita debajo de la clave de Sol y una rayita encima de la clave de Fa. **Es la misma tecla.**',
     },
     {
-      titulo: 'La excepción: tocar entre pulsos',
-      texto: 'Una [[sincopa]] empieza entre dos pulsos y se queda sonando sobre el siguiente. Crea empuje. También hay piezas que cambian de compás a mitad de camino.',
+      titulo: 'Tus faros de la izquierda',
+      texto: '**Fa3** en la cuarta línea, **Do3** en el segundo espacio y el **Do central** en la rayita de arriba.',
     },
     {
-      titulo: 'Pruébalo con el cuerpo',
-      texto: 'Marca el pulso con el pie y di «y» entre golpe y golpe. Aplaude solo en las «y». Eso es estar a contratiempo. El calentamiento trae una rutina de síncopa.',
+      titulo: 'La excepción: no se lee igual',
+      texto: 'Una nota en la segunda línea es Sol en clave de Sol, pero Si en clave de Fa. Mira siempre la clave antes que la nota.',
     },
   ],
+  escena: { tipo: 'pentagrama', manos: 'L' },
   pruebas: [
-    { rotulo: 'Un pulso que se oye: los batidos de La2 y La♯2', notas: [45, 46] },
+    { rotulo: 'Do a Sol con la izquierda', manos: 'L', notas: [48, 50, 52, 53, 55] },
+    {
+      rotulo: 'Los tres faros graves',
+      manos: 'L',
+      notas: [48, 53, 60],
+      titulo: 'Do3, Fa3 y Do central',
+      texto: 'Desde aquí se leen las demás.',
+    },
+    { rotulo: 'Las dos claves juntas', manos: 'LR' },
   ],
-  pregunta: {
-    texto: 'En 4/4, ¿cuánto dura una blanca?',
-    opciones: ['Un pulso', 'Dos pulsos', 'Cuatro pulsos'],
-    correcta: 1,
-    porque: 'La blanca vale dos negras.',
+  preguntas: [
+    {
+      texto: '¿Qué nota señala la clave de Fa?',
+      opciones: ['La cuarta línea es Fa', 'La segunda línea es Fa', 'El segundo espacio es Fa'],
+      correcta: 0,
+      porque: 'Los dos puntos abrazan la cuarta línea.',
+    },
+    {
+      texto: 'El Do central escrito en clave de Fa y en clave de Sol…',
+      opciones: ['Son teclas distintas', 'Es la misma tecla', 'Están a una octava'],
+      correcta: 1,
+      porque: 'Está en medio de las dos claves.',
+    },
+    {
+      texto: '¿En qué orden miras?',
+      opciones: ['Primero la nota, luego la clave', 'Primero la clave, luego la nota', 'Da igual'],
+      correcta: 1,
+      porque: 'Sin la clave, la nota no tiene nombre.',
+    },
+  ],
+  gimnasio: [
+    { tipo: 'lectura', meta: 3, dif: 0, manos: 'L', bpm: 50 },
+    { tipo: 'sniper', meta: 8, teclas: 'b', zona: 3, ver: 'sin' },
+  ],
+  pieza: {
+    obra: 'cancion_la_maritza',
+    suplente: 'cancion_preludio_bach',
+    version: 1,
+    tramos: [[5, 8]],
+    ritmo: 50,
+    reps: 2,
   },
 });

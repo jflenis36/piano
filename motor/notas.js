@@ -68,17 +68,26 @@
     return n;
   });
 
-  // Notas de la posición de cinco dedos (Do a Sol) a partir de 'dedo:duración'; '0' es silencio.
-  PS.porDedos = (mano, texto, inicio = 0) => {
+  // Notas de una posición de cinco dedos a partir de 'dedo:duración'; '0' es silencio y '1+3+5' un acorde.
+  // forma: semitonos desde la nota más grave de la mano. raiz: esa nota (por defecto C4 y C3).
+  PS.porDedos = (mano, texto, inicio = 0, { forma = [0, 2, 4, 5, 7], raiz = mano === 'R' ? 60 : 48 } = {}) => {
     const notas = [];
     for (const t of texto.trim().split(/\s+/)) {
-      const [dedo, duracion] = t.split(':').map(Number);
-      const grado = mano === 'R' ? dedo - 1 : 5 - dedo;
-      if (dedo) notas.push({ midi: (mano === 'R' ? 60 : 48) + [0, 2, 4, 5, 7][grado], inicio, duracion, mano, dedo });
-      inicio += duracion;
+      const [dedos, duracion] = t.split(':');
+      for (const dedo of dedos.split('+').map(Number)) if (dedo) notas.push({ midi: raiz + forma[mano === 'R' ? dedo - 1 : 5 - dedo], inicio, duracion: +duracion, mano, dedo });
+      inicio += +duracion;
     }
     return notas;
   };
+
+  // Cómo encontrar una tecla a partir de los grupos de negras.
+  const PISTA = [
+    'A la izquierda del grupo de 2 negras', 'La primera del grupo de 2 negras', 'Entre las 2 negras', 'La segunda del grupo de 2 negras',
+    'A la derecha del grupo de 2 negras', 'A la izquierda del grupo de 3 negras', 'La primera del grupo de 3 negras',
+    'Entre la primera y la segunda del grupo de 3', 'La del centro del grupo de 3 negras', 'Entre la segunda y la tercera del grupo de 3',
+    'La última del grupo de 3 negras', 'A la derecha del grupo de 3 negras',
+  ];
+  PS.pistaTecla = (midi) => (midi === ULTIMA ? 'El último Do, en el extremo derecho' : PISTA[midi % 12]);
 
   PS.notas = { midiDe, PRIMERA, ULTIMA, esNegra, octava, nombre, frecuencia, enTeclado, geometria, mapaCompases };
 })(globalThis);

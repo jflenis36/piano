@@ -1,7 +1,7 @@
 // Ejecutar con: node --test
 const test = require('node:test');
 const assert = require('node:assert/strict');
-for (const m of ['notas', 'transporte', 'progreso', 'cartuchos', 'midi', 'midi_archivo', 'digitacion', 'arreglos', 'evaluador', 'generador', 'glosario']) require(`../motor/${m}.js`);
+for (const m of ['notas', 'transporte', 'progreso', 'cartuchos', 'midi', 'midi_archivo', 'digitacion', 'arreglos', 'evaluador', 'generador', 'glosario', 'panel', 'leccion', 'laboratorio', 'pentagrama3d', 'ritmo3d', 'escenario', 'ruta']) require(`../motor/${m}.js`);
 const PS = globalThis.PianoStudio;
 
 const memoria = (inicial = {}) => {
@@ -85,7 +85,7 @@ test('un progreso dañado se respalda, y una copia inválida no pisa nada', () =
   const a = memoria({ 'pianoStudio.progreso': '{roto' });
   const p = new PS.Progreso(a);
   assert.equal(a.d['pianoStudio.progreso.ilegible'], '{roto');
-  p.desbloquear(2);
+  p.fijarNivel(2);
   assert.throws(() => p.importar('{"version":1}'));
   assert.equal(p.datos.nivel, 2);
 });
@@ -119,10 +119,10 @@ test('MIDI: velocidad 0 equivale a soltar y se ignora lo que no es nota', () => 
 
 test('las lecciones solo usan términos que existen en el glosario', () => {
   const ids = PS.indice.filter((f) => f.startsWith('leccion'));
-  assert.equal(ids.length, 9);
+  assert.equal(ids.length, 30);
   for (const f of ids) {
     const texto = require('node:fs').readFileSync(`${__dirname}/../cartuchos/${f}`, 'utf8');
-    for (const [, clave] of texto.matchAll(/\[\[([^\]|]+)/g)) assert.ok(PS.glosario[clave], `${f}: ${clave}`);
+    for (const [, clave] of texto.matchAll(/\[\[([a-z]\w*)/g)) assert.ok(PS.glosario[clave], `${f}: ${clave}`);
   }
 });
 
@@ -185,7 +185,7 @@ test('los arreglos fáciles solo contienen notas del original', () => {
   const clave = (n) => `${n.midi}@${n.inicio}${n.mano}`;
   const original = new Set(cartucho.notas.map(clave));
   const v = PS.versiones(cartucho);
-  assert.deepEqual(v.map((x) => x.nivel), [1, 3, 5]);
+  assert.deepEqual(v.map((x) => x.nivel), [1, 2, 3]);
   for (const x of v) assert.ok(x.notas.every((n) => original.has(clave(n))));
 });
 
@@ -194,4 +194,90 @@ test('la digitación sugerida respeta la escrita y resuelve cinco dedos', () => 
   assert.deepEqual(PS.sugerirDedos(n).map((x) => x.dedo), [1, 2, 3, 4, 5]);
   const e = [{ midi: 60, inicio: 0, duracion: 1, mano: 'R', dedo: 3 }, { midi: 62, inicio: 1, duracion: 1, mano: 'R' }];
   assert.equal(PS.sugerirDedos(e)[0].dedo, 3);
+});
+
+test('las ondas dibujan ciclos en proporción exacta a sus Hz', () => {
+  const ciclos = (a, b) => {
+    const v = PS.ventanaOndas(a, b);
+    return [v.duracion * PS.notas.frecuencia(a), v.duracion * PS.notas.frecuencia(b), v];
+  };
+  const [a, b] = ciclos(60, 72);
+  assert.ok(Math.abs(b / a - 2) < 1e-9);
+  const [c, d] = ciclos(60, 67);
+  assert.ok(Math.abs(d / c - 1.4983) < 1e-3);
+  assert.ok(ciclos(60, 61)[2].choque);
+  assert.ok(!ciclos(60, 72)[2].choque);
+});
+
+test('los bloques y los días se abren en orden', () => {
+  const p = new PS.Progreso(memoria());
+  assert.equal(p.terminarBloque(1, 2), false);
+  for (let b = 1; b <= 5; b++) {
+    assert.equal(p.diaAbierto(30), 1);
+    assert.equal(p.terminarBloque(1, b), true);
+  }
+  assert.equal(p.diaAbierto(30), 2);
+  assert.equal(p.terminarBloque(1, 5), false);
+});
+
+test('los 30 días están completos y solo citan cosas que existen', () => {
+  const todos = new Map();
+  const { registrar } = PS;
+  for (const f of PS.indice) {
+    const ruta = require.resolve(`../cartuchos/${f}`);
+    delete require.cache[ruta];
+    PS.registrar = (c) => todos.set(c.id, c);
+    require(ruta);
+  }
+  PS.registrar = registrar;
+  const dias = [...todos.values()].filter((c) => c.dia).sort((a, b) => a.dia - b.dia);
+  assert.deepEqual(dias.map((d) => d.dia), Array.from({ length: 30 }, (_, i) => i + 1));
+  const con = (id, donde) => {
+    assert.ok(todos.has(id), `${donde}: falta ${id}`);
+    return todos.get(id);
+  };
+  for (const d of dias) {
+    const donde = `día ${d.dia}`;
+    for (const p of d.setup) assert.ok(PS.pasosPanel[Array.isArray(p) ? p[0] : p.split(':')[0]], `${donde}: ajuste ${p}`);
+    for (const c of d.calentamiento) assert.ok(con(c.ejercicio, donde).notas && c.reps > 0 && c.bpm >= 40);
+    for (const t of d.gimnasio) {
+      assert.ok(t.meta > 0);
+      if (t.tipo === 'improvisa') assert.ok(con(t.base, donde).improvisa);
+    }
+    const obra = con(d.pieza.obra, donde);
+    const suena = obra.pendiente ? con(d.pieza.suplente, donde) : obra;
+    const tramos = (obra.pendiente && d.pieza.tramosSuplente) || d.pieza.tramos;
+    const version = PS.conVersion(suena, d.pieza.version);
+    for (const [a, b] of tramos) {
+      if (a === 'todo') continue;
+      assert.ok(a <= b && b <= suena.compases, `${donde}: compases ${a}-${b}`);
+      assert.ok(PS.manosDe(version, [a, b]).length, `${donde}: compases ${a}-${b} sin notas`);
+    }
+    for (const [id] of d.pieza.recital || []) con(id, donde);
+  }
+  // Las manos se dividen en ejercicios y cada mano usa un dedo por nota a la vez.
+  for (const c of todos.values()) {
+    if (c.tipo !== 'ejercicio') continue;
+    const usados = new Set();
+    for (const n of c.notas) {
+      if (!n.dedo) continue;
+      const k = `${n.mano}${n.inicio}:${n.dedo}`;
+      assert.ok(!usados.has(k), `${c.id}: dedo repetido en ${k}`);
+      usados.add(k);
+    }
+  }
+});
+
+test('la dificultad 0 se queda en la posición de Do, sin negras', () => {
+  for (let semilla = 1; semilla <= 60; semilla++) {
+    const f = PS.generarFragmento({ semilla, dificultad: 0, manos: 'LR' });
+    assert.deepEqual(PS.validarCartucho(f), []);
+    for (const n of f.notas) assert.ok([0, 2, 4, 5, 7].includes(n.midi % 12), String(n.midi));
+  }
+});
+
+test('las secciones cubren toda la pieza', () => {
+  assert.deepEqual(PS.tramos(9), [[1, 4], [5, 9]]);
+  assert.deepEqual(PS.tramos(6), [[1, 4], [5, 6]]);
+  assert.deepEqual(PS.tramos(1), [[1, 1]]);
 });

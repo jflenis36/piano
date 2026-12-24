@@ -102,9 +102,9 @@
     tonalidad: 'C',
     notas,
     versiones: [
-      { nivel: 1, nombre: 'Acordes sostenidos', notas: arreglo([['L', 0, 0, 4], ['L', 1, 1, 3], ['R', 0, 2, 2], ['R', 1, 2, 2], ['R', 2, 2, 2]]) },
-      { nivel: 3, nombre: 'Arpegio lento', notas: arreglo([['L', 0, 0, 4], ['L', 1, 0.5, 3.5], ['R', 0, 1, 0.5], ['R', 1, 1.5, 0.5], ['R', 2, 2, 0.5], ['R', 0, 2.5, 0.5], ['R', 1, 3, 0.5], ['R', 2, 3.5, 0.5]]) },
-      { nivel: 5, nombre: 'Versión completa', notas },
+      { nivel: 1, nombre: 'Esencia Melódica', notas: arreglo([['L', 0, 0, 4], ['R', 1, 0, 2], ['R', 2, 2, 2]]) },
+      { nivel: 2, nombre: 'Acompañamiento Armónico', notas: arreglo([['L', 0, 0, 4], ['L', 1, 0.5, 3.5], ['R', 0, 1, 0.5], ['R', 1, 1.5, 0.5], ['R', 2, 2, 0.5], ['R', 0, 2.5, 0.5], ['R', 1, 3, 0.5], ['R', 2, 3.5, 0.5]]) },
+      { nivel: 3, nombre: 'Arreglo Completo de Conservatorio', notas },
     ],
   });
 })();

@@ -4,7 +4,7 @@ PianoStudio.registrar({
   tipo: 'cancion',
   titulo: 'Interstellar - First Step',
   autor: 'Hans Zimmer',
-  descripcion: 'Carga tu archivo .mid y la app prepara los niveles 1, 3 y 5 a partir de sus notas.',
+  descripcion: 'Carga tu archivo .mid y la app prepara las tres versiones a partir de sus notas.',
   fuente: 'Pendiente del archivo .mid',
   nivel: 1,
   pendiente: true,

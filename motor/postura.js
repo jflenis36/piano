@@ -1,4 +1,4 @@
-// Fase 3, pestaña B: mano articulada sobre las teclas, con altura de muñeca y paso del pulgar.
+// Escena de postura: mano articulada sobre las teclas, con altura de muñeca y paso del pulgar.
 (function (g) {
   const PS = (g.PianoStudio = g.PianoStudio || {});
   const suave = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
@@ -32,6 +32,13 @@
       raiz.querySelector('.muneca input').oninput = () => this._texto();
       this._texto();
     }
+
+    poner({ mano = 'R', modo = 'quieta' } = {}) {
+      this.raiz.querySelector(`[data-m="${mano}"]`).click();
+      this.raiz.querySelector(`[data-modo="${modo}"]`).click();
+    }
+
+    oir() {}
 
     get altura() {
       return this.raiz.querySelector('.muneca input').value / 100;

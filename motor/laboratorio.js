@@ -1,4 +1,4 @@
-// Fase 3, pestaña A: dos notas vibrando en 3D, con su relación y por qué encajan o chocan.
+// Escena de ondas: dos notas vibrando en 3D, con su relación y por qué encajan o chocan.
 (function (g) {
   const PS = (g.PianoStudio = g.PianoStudio || {});
   const COLOR = { A: 0xf1f3f5, B: 0xb8a1ff, S: 0xff8fb3 };
@@ -33,6 +33,7 @@
     let t = `${N(alta)} vibra a ${hz(alta)} Hz y ${N(baja)} a ${hz(baja)} Hz. `;
     if (c.tipo === 'disonancia') {
       t += `Su proporción, cerca de ${c.p}:${c.q}, usa números grandes: las crestas casi nunca coinciden, y eso se oye como tensión.`;
+      if (c.semis < 3) t += ' La franja roja marca dónde una sube justo cuando la otra baja y se anulan.';
       if (c.batidos < 30) t += ` Además están tan cerca que el volumen tiembla unas ${c.batidos.toLocaleString('es', { maximumFractionDigits: 1 })} veces por segundo.`;
     } else {
       const exacta = c.semis % 12 === 0;
@@ -44,6 +45,19 @@
     }
     const clase = { perfecta: 'Encajan: consonancia perfecta', imperfecta: 'Encajan: consonancia suave', disonancia: 'Chocan: disonancia' }[c.tipo];
     return { titulo: `${clase} (${c.nombre})`, texto: t, tipo: c.tipo };
+  }
+
+  // Tramo de tiempo que se dibuja y cuántas ondas de cada nota caben en él. Las dos comparten la misma longitud,
+  // así que la cantidad de ondas es proporcional a sus Hz reales.
+  function ventanaOndas(a, b) {
+    const f = PS.notas.frecuencia;
+    const c = comparar(a, b);
+    const baja = Math.min(f(a), f(b));
+    // Con uno o dos semitonos se muestra una vuelta entera del choque: de sumarse a anularse y volver a sumarse.
+    let vueltas = { 1: 17, 2: 8, 6: 5 }[c.semis] || Math.max(3, c.q >= 3 ? c.q : c.q * 2);
+    while (vueltas * c.real > 34 && vueltas > 1) vueltas = Math.floor(vueltas / 2);
+    const duracion = vueltas / baja;
+    return { duracion, a: duracion * f(a), b: duracion * f(b), choque: c.semis === 1 || c.semis === 2 ? 1 / c.batidos : 0 };
   }
 
   class Laboratorio {
@@ -76,13 +90,17 @@
       this._actualizar();
     }
 
+    poner({ notas: [a, b] = [60, 72] } = {}) {
+      this.comparar(a, b);
+    }
+
     comparar(a, b) {
       this.a = a;
       this.b = b;
       this._actualizar();
     }
 
-    async oir(cuales) {
+    async oir(cuales = 'ab') {
       const { audio } = this.motor;
       this.motor.detener();
       await audio.despertar();
@@ -120,9 +138,9 @@
 
     _crear() {
       const { THREE } = g;
-      const e = (this.e = new PS.Escena(this.raiz.querySelector('.escena'), { radio: 13.5, giro: 0.5, altura: 0.42, centro: [0, 0.1, 0] }));
+      const e = (this.e = new PS.Escena(this.raiz.querySelector('.escena'), { radio: 14.5, giro: 0.2, altura: 0.34, centro: [0, 0.2, 0] }));
       e.render.domElement.setAttribute('aria-label', 'Dos ondas vibrando en el espacio');
-      this.N = 420;
+      this.N = 720;
       const cinta = (color) => {
         const geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.N * 6), 3).setUsage(THREE.DynamicDrawUsage));
@@ -154,6 +172,13 @@
         e.escena.add(x);
         return x;
       });
+      // Una bola en cada cresta, para poder contarlas.
+      const bola = new THREE.SphereGeometry(0.11, 12, 10);
+      this.crestas = Object.fromEntries(['A', 'B'].map((k) => [k, Array.from({ length: 36 }, () => {
+        const x = new THREE.Mesh(bola, new THREE.MeshBasicMaterial({ color: COLOR[k] }));
+        e.escena.add(x);
+        return x;
+      })]));
       this.tiempo = 0;
       this.golpe = { a: 1, b: 1 };
       this._rotulos();
@@ -163,11 +188,13 @@
       this.letreros?.forEach((s) => { this.e.escena.remove(s); s.material.map.dispose(); s.material.dispose(); });
       const l = (t, color, z) => {
         const s = this.e.letrero(t, { color, alto: 0.62 });
-        s.position.set(-6.4, 1.15, z);
+        s.position.set(-6 + s.scale.x / 2, 1.3, z);
         this.e.escena.add(s);
         return s;
       };
-      this.letreros = [l(`A ${PS.notas.nombre(this.a)}`, '#f1f3f5', 2.1), l(`B ${PS.notas.nombre(this.b)}`, '#b8a1ff', -2.1), l('A + B', '#ff8fb3', 0)];
+      const v = ventanaOndas(this.a, this.b);
+      const ondas = (n) => `${n.toLocaleString('es', { maximumFractionDigits: 1 })} ondas`;
+      this.letreros = [l(`A ${PS.notas.nombre(this.a)}: ${ondas(v.a)}`, '#f1f3f5', 2.1), l(`B ${PS.notas.nombre(this.b)}: ${ondas(v.b)}`, '#b8a1ff', -2.1), l('A + B', '#ff8fb3', 0)];
     }
 
     _cuadro(dt) {
@@ -175,14 +202,12 @@
       const [fa, fb] = [f(this.a), f(this.b)];
       const baja = Math.min(fa, fb);
       const c = comparar(this.a, this.b);
-      // Se ven unas vueltas de la grave. La cámara lenta es la misma para las dos: su relación de velocidad es la real.
-      const vueltas = c.tipo === 'disonancia' ? 6 : Math.min(6, Math.max(3, c.q * 2));
-      const ventana = vueltas / baja;
-      this.tiempo += (dt * 0.35) / baja;
+      const v = ventanaOndas(this.a, this.b);
+      const ventana = v.duracion;
+      // Cámara lenta: las dos ondas viajan a la misma velocidad, como el sonido en el aire.
+      this.tiempo += (dt * 0.35) / baja / (v.choque ? 0.6 : 1);
       const conSuma = this.raiz.querySelector('.suma').checked;
-      const puro = this.raiz.querySelector('.puro').checked;
-      const armonicos = puro ? [1] : [1, 0.3, 0.14];
-      const y = (fr, t) => armonicos.reduce((s, a, i) => s + a * Math.sin(2 * Math.PI * fr * (i + 1) * t), 0);
+      const y = (fr, t) => Math.sin(2 * Math.PI * fr * t);
       const g2 = this.golpe;
       g2.a += (1 - g2.a) * Math.min(1, dt * 0.6);
       g2.b += (1 - g2.b) * Math.min(1, dt * 0.6);
@@ -203,16 +228,27 @@
       poner(this.ondas.B, -2.1, (t) => y(fb, t) * 0.85 * g2.b);
       for (const x of [this.ondas.S.m, this.ondas.S.borde, this.letreros[2]]) x.visible = conSuma;
       if (conSuma) poner(this.ondas.S, 0, (t) => (y(fa, t) * g2.a + y(fb, t) * g2.b) * 0.5);
-      // Planos verdes donde las dos ondas arrancan juntas.
-      const encuentro = c.tipo === 'disonancia' || !c.semis ? 0 : c.q / baja;
+      for (const [k, fr, z, amp] of [['A', fa, 2.1, g2.a], ['B', fb, -2.1, g2.b]]) {
+        const primera = Math.ceil(-this.tiempo * fr - 0.25);
+        this.crestas[k].forEach((o, i) => {
+          const x = -6 + (12 * ((primera + i + 0.25) / fr + this.tiempo)) / ventana;
+          o.visible = x <= 6;
+          o.position.set(x, 0.85 * amp, z + 0.55);
+        });
+      }
+      // Planos verdes donde las dos ondas arrancan juntas; rojos donde chocan de frente y se anulan.
+      const encuentro = v.choque || (c.tipo === 'disonancia' || !c.semis ? 0 : c.q / baja);
+      const corrida = v.choque ? v.choque / 2 : 0;
       this.marcas.forEach((k, i) => {
-        const x = encuentro ? -6 + 12 * ((((this.tiempo % encuentro) + encuentro) % encuentro + i * encuentro) / ventana) : 99;
+        const x = encuentro ? -6 + 12 * ((((this.tiempo + corrida) % encuentro) + i * encuentro) / ventana) : 99;
+        k.material.color.set(v.choque ? 0xff4d5e : 0x2ecc71);
         k.visible = x >= -6 && x <= 6;
         k.position.x = x;
       });
     }
   }
 
+  PS.ventanaOndas = ventanaOndas;
   PS.compararNotas = comparar;
   PS.explicarNotas = explicar;
   PS.Laboratorio = Laboratorio;

@@ -14,7 +14,15 @@
     if (!Number.isInteger(c.nivel) || c.nivel < 0 || c.nivel > 10) e.push('nivel: entero de 0 a 10');
     if (c.tipo === 'leccion') {
       if (!Array.isArray(c.secciones) || !c.secciones.every((x) => x && x.titulo && x.texto)) e.push('secciones: [{ titulo, texto }]');
-      if (c.pregunta && !(c.pregunta.opciones && c.pregunta.opciones[c.pregunta.correcta])) e.push('pregunta: { texto, opciones, correcta }');
+      if (!Array.isArray(c.preguntas) || !c.preguntas.length || !c.preguntas.every((p) => p && p.texto && p.opciones && p.opciones[p.correcta])) e.push('preguntas: [{ texto, opciones, correcta, porque }]');
+      if (!c.escena || !c.escena.tipo) e.push('escena: { tipo }');
+      if (c.dia !== undefined) {
+        if (!Number.isInteger(c.dia) || c.dia < 1) e.push('dia: entero desde 1');
+        if (!c.objetivo) e.push('falta objetivo');
+        for (const k of ['setup', 'calentamiento', 'gimnasio']) if (!Array.isArray(c[k]) || !c[k].length) e.push(`${k}: lista no vacía`);
+        if (!c.pieza || !c.pieza.obra || !Array.isArray(c.pieza.tramos)) e.push('pieza: { obra, version, tramos }');
+        if (!Array.isArray(c.minutos) || c.minutos.length !== 5) e.push('minutos: cinco números');
+      }
       return e;
     }
     if (c.pendiente) return e; // obra anunciada que espera su archivo .mid
@@ -52,22 +60,27 @@
 
   // Carga los archivos de cartuchos/indice.js. Uno dañado no impide cargar los demás.
   PS.cargarCartuchos = async (archivos) => {
+    // Se piden todos a la vez y se ejecutan en orden.
     const fallos = [];
-    for (const archivo of archivos) {
-      const antes = registrados.size;
-      let motivo = '';
-      const alError = (ev) => { motivo = ev.message; };
-      g.addEventListener('error', alError);
-      await new Promise((listo) => {
-        const s = document.createElement('script');
-        s.src = `cartuchos/${archivo}`;
-        s.onload = listo;
-        s.onerror = () => { motivo = 'no se encontró el archivo'; listo(); };
-        document.head.append(s);
-      });
-      g.removeEventListener('error', alError);
-      if (registrados.size === antes) fallos.push({ archivo, motivo: motivo || 'no registró ningún cartucho' });
-    }
+    let antes = registrados.size;
+    let motivo = '';
+    const alError = (ev) => { motivo = ev.message; };
+    g.addEventListener('error', alError);
+    await Promise.all(archivos.map((archivo) => new Promise((listo) => {
+      const s = document.createElement('script');
+      s.src = `cartuchos/${archivo}`;
+      s.async = false;
+      const cerrar = (porque) => {
+        if (registrados.size === antes) fallos.push({ archivo, motivo: porque || motivo || 'no registró ningún cartucho' });
+        antes = registrados.size;
+        motivo = '';
+        listo();
+      };
+      s.onload = () => cerrar('');
+      s.onerror = () => cerrar('no se encontró el archivo');
+      document.head.append(s);
+    })));
+    g.removeEventListener('error', alError);
     return { cartuchos: [...registrados.values()], fallos };
   };
 })(globalThis);

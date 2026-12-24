@@ -31,6 +31,31 @@
     return { midi: NATURAL[letra] + alt + (octava + 1) * 12, escrita: letra + SIGNO[alt] + octava };
   }
 
+  // Dificultad 0: posición de cinco dedos en Do, pasos y algún salto de tercera, sin alteraciones.
+  function facil(r, { compases, manos }) {
+    const notas = [];
+    for (const mano of manos) {
+      const base = (mano === 'R' ? 4 : 3) * 7;
+      let grado = Math.floor(r() * 3) * 2;
+      for (let c = 0; c < compases; c++) {
+        const ultimo = c === compases - 1;
+        const lenta = manos.length > 1 && mano === 'L';
+        const ritmos = lenta ? [[4], [2, 2]] : [[1, 1, 2], [2, 1, 1], [2, 2], [1, 1, 1, 1]];
+        let t = c * 4;
+        for (const duracion of ultimo ? [4] : ritmos[Math.floor(r() * ritmos.length)]) {
+          if (ultimo) grado = 0;
+          else if (t) {
+            const salto = r() < 0.25 ? 2 : 1;
+            grado += (grado - salto < 0 || (grado + salto <= 4 && r() < 0.5)) ? salto : -salto;
+          }
+          notas.push({ ...nota(base + grado, 'C'), inicio: t, duracion, mano });
+          t += duracion;
+        }
+      }
+    }
+    return { tono: 'C', tipo: [4, 4], notas };
+  }
+
   function intento(r, { dificultad, compases, manos }) {
     const elegir = (l) => l[Math.floor(r() * l.length)];
     const tono = elegir(dificultad === 1 ? ['C', 'G', 'F'] : Object.keys(ARMADURA));
@@ -86,15 +111,15 @@
     return { tono, tipo, notas };
   }
 
-  // dificultad 1 a 3; manos 'R', 'L' o 'LR'. Siempre incluye al menos un salto y una alteración.
+  // dificultad 0 a 3; manos 'R', 'L' o 'LR'. Desde la 1 siempre incluye al menos un salto y una alteración.
   PS.generarFragmento = ({ dificultad = 1, compases = 4, manos = 'R', semilla = Math.floor(Math.random() * 2 ** 32) } = {}) => {
     const r = azar(semilla);
     for (let i = 0; i < 500; i++) {
-      const { tono, tipo, notas } = intento(r, { dificultad, compases, manos });
+      const { tono, tipo, notas } = (dificultad ? intento : facil)(r, { dificultad, compases, manos });
       const guia = notas.filter((n) => n.mano === (manos.includes('R') ? 'R' : 'L'));
       const salto = guia.some((n, j) => j && Math.abs(n.midi - guia[j - 1].midi) >= 5);
       const quieta = guia.some((n, j) => j > 1 && n.midi === guia[j - 1].midi && n.midi === guia[j - 2].midi);
-      if (!salto || quieta || !guia.some((n) => n.alterada)) continue;
+      if (dificultad && (!salto || quieta || !guia.some((n) => n.alterada))) continue;
       return {
         id: 'fragmento', tipo: 'ejercicio', titulo: 'Fragmento inédito', nivel: 0, bpm: 60,
         compas: tipo, compases, tonalidad: tono, notas, semilla,

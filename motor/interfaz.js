@@ -1,10 +1,9 @@
-// Director de la sesión: barra superior, cambio de fase, teoría, repertorio, importador y progreso.
+// Director de la app: Mi Ruta (pantalla principal), Estudio Libre, repertorio, importador y progreso.
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const PS = PianoStudio;
-  const NIVELES = ['Fundamentos', 'Escalas y acordes', 'Lectura en dos claves', 'Independencia de manos', 'Tonalidades', 'Arreglos completos',
-    'Armonía', 'Expresión y pedal', 'Audiación avanzada', 'Improvisación', 'Dominio profesional'];
+  const NIVELES = PS.niveles;
   const IMPORTADOS = 'pianoStudio.importados';
   const seguro = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -24,38 +23,53 @@
   };
   $('#aviso button').onclick = () => avisar('');
 
-  // --- Fases ---
-  let fase = 0;
+  // --- Navegación ---
+  // Tres lugares: inicio (el mapa de la ruta), dia (sus cinco bloques) y libre (cinco secciones sueltas).
+  const LIBRES = ['Panel', 'Dedos', 'Teoría y 3D', 'Gimnasio', 'Repertorio'];
+  let lugar = '';
+  let libre = 0;
+  let ruta;
   const vistas = {};
-  function irA(n) {
-    if (n === fase) return;
-    vistas[fase]?.salir?.();
+  const escenario = new PS.Escenario(motor, avisar);
+
+  function salir() {
+    if (lugar === 'dia') ruta.salir();
+    if (lugar === 'libre') vistas[libre]?.salir?.();
     motor.detener();
-    fase = n;
-    $$('.fase').forEach((s, i) => { s.hidden = i + 1 !== n; });
-    vistas[n].entrar?.();
+  }
+  function irA(donde, n) {
+    salir();
+    lugar = donde;
+    $('#inicio').hidden = donde !== 'inicio';
+    $('#dia').hidden = donde !== 'dia';
+    if (donde === 'libre') libre = n || libre || 5;
+    $$('.fase').forEach((s, i) => { s.hidden = donde !== 'libre' || i + 1 !== libre; });
+    if (donde === 'inicio') ruta.pintarInicio();
+    if (donde === 'libre') vistas[libre].entrar?.();
     pintarBarra();
   }
-  function terminar(n) {
-    progreso.terminarFase(n);
-    if (n < 5) irA(n + 1);
-    else {
-      pintarBarra();
-      abrirProgreso('Sesión de hoy completa');
-    }
-  }
   function pintarBarra() {
-    const hechas = progreso.fasesHoy();
-    $$('[data-fase]').forEach((b) => {
-      const n = +b.dataset.fase;
-      if (n === fase) b.setAttribute('aria-current', 'step');
-      else b.removeAttribute('aria-current');
-      b.classList.toggle('hecha', hechas.includes(n));
-    });
-    $('#nivel').textContent = `Nivel ${progreso.datos.nivel}: ${NIVELES[progreso.datos.nivel]}`;
+    const nav = $('.fases');
+    $$('[data-modo-app]').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.modoApp === 'libre') === (lugar === 'libre')));
+    const d = ruta.plan(ruta.dia || ruta.abierto);
+    $('#nivel').textContent = lugar === 'dia' ? `Día ${ruta.dia} · Nivel ${d.nivel}` : `Nivel ${progreso.datos.nivel} · Día ${ruta.abierto} de ${dias30.length}`;
+    nav.hidden = lugar === 'inicio';
+    nav.setAttribute('aria-label', lugar === 'dia' ? `Bloques del Día ${ruta.dia}` : 'Secciones del Estudio Libre');
+    const hechos = lugar === 'dia' ? progreso.diaRuta(ruta.dia).hechos : [];
+    const actual = lugar === 'dia' ? ruta.bloque : libre;
+    nav.replaceChildren(...(lugar === 'dia' ? PS.bloques : LIBRES).map((t, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.fase = i + 1;
+      b.innerHTML = `<b>${i + 1}. ${t}</b>${lugar === 'dia' ? `<small>${d.minutos[i]} min</small>` : ''}`;
+      if (i + 1 === actual) b.setAttribute('aria-current', 'step');
+      b.classList.toggle('hecha', hechos.includes(i + 1));
+      b.disabled = lugar === 'dia' && !ruta.alcanza(i + 1);
+      b.onclick = () => (lugar === 'dia' ? ruta.abrirBloque(i + 1) : irA('libre', i + 1));
+      return b;
+    }));
   }
-  $$('[data-fase]').forEach((b) => { b.onclick = () => irA(+b.dataset.fase); });
-  motor.addEventListener('progreso', pintarBarra);
+  $$('[data-modo-app]').forEach((b) => { b.onclick = () => irA(b.dataset.modoApp === 'libre' ? 'libre' : 'inicio'); });
 
   // La pantalla no se apaga mientras suena la guía, si el navegador lo permite.
   let vigilia = null;
@@ -73,26 +87,21 @@
     vigilia = null;
   });
 
-  const botonSiguiente = (texto, n) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'siguiente';
-    b.textContent = texto;
-    b.onclick = () => terminar(n);
-    return b;
-  };
-
-  // --- Fase 1 ---
-  PS.montarPanel($('#fase-1'), { alTerminar: () => terminar(1) });
+  // --- Estudio Libre: panel, dedos, teoría y gimnasio ---
+  PS.montarPanel($('#fase-1'), { pasos: ['piano', 'touch', ['tempo', 60], 'metronomo', 'transpose', 'dual'], rotulo: 'Ir a Mi Ruta', alTerminar: () => irA('inicio') });
   vistas[1] = {};
 
-  // --- Fase 2 ---
-  function montarCalentamiento(rutinas) {
+  function montarDedos(rutinas) {
     const extremo = document.createElement('label');
     extremo.innerHTML = '<span class="oculto">Rutina</span><select class="rutina"></select>';
     const sel = $('select', extremo);
-    sel.replaceChildren(...rutinas.map((r) => new Option(r.titulo, r.id)));
-    const p = new PS.Practica(motor, { marcoTeclado, conVistas: false, extremo, bpm: [40, 120] });
+    sel.replaceChildren(...[...new Set(rutinas.map((r) => r.nivel))].sort().map((n) => {
+      const g = document.createElement('optgroup');
+      g.label = `Nivel ${n}`;
+      g.append(...rutinas.filter((r) => r.nivel === n).map((r) => new Option(r.titulo, r.id)));
+      return g;
+    }));
+    const p = new PS.Practica(motor, { marcoTeclado, extremo, bpm: [40, 120] });
     const nota = document.createElement('p');
     nota.className = 'tenue consejo';
     const poner = () => {
@@ -101,89 +110,30 @@
       p.cargar(r);
     };
     sel.onchange = poner;
-    $('.controles', p.raiz).append(nota, botonSiguiente('Ir a Teoría →', 2));
+    $('.controles', p.raiz).append(nota);
     $('#fase-2').append(p.raiz);
-    // Cada día empieza por una rutina distinta.
-    const dias = Object.values(progreso.datos.dias).filter((d) => d.fases?.includes(2)).length;
-    sel.value = rutinas[dias % Math.min(3, rutinas.length)].id;
     let puesta = false;
     vistas[2] = { entrar: () => { p.activar(); if (!puesta) { puesta = true; poner(); } }, salir: () => p.desactivar() };
   }
 
-  // --- Fase 3 ---
   function montarTeoria(lecciones) {
-    const caja = $('.leccion');
-    const lab = new PS.Laboratorio($('[data-panel-lab=ondas]'), motor);
-    const postura = new PS.Postura($('[data-panel-lab=postura]'));
-    let pestana = 'ondas';
-    const activar = () => {
-      const [ve, no] = pestana === 'ondas' ? [lab, postura] : [postura, lab];
-      no.pausar();
-      ve.activar().catch((e) => avisar(e.message));
+    const caja = $('#fase-3 .leccion');
+    caja.innerHTML = `<label class="elige-leccion"><span class="oculto">Tema</span><select>${[...new Set(lecciones.map((l) => l.nivel))].map((n) => `<optgroup label="Nivel ${n}: ${NIVELES[n]}">${lecciones.filter((x) => x.nivel === n).map((x) => `<option value="${x.id}">${x.dia ? `${x.dia}. ` : ''}${seguro(x.titulo)}</option>`).join('')}</optgroup>`).join('')}</select></label><div class="texto-leccion"></div>`;
+    const sel = $('select', caja);
+    const mostrar = () => PS.pintarLeccion($('.texto-leccion', caja), lecciones.find((l) => l.id === sel.value), { escenario });
+    sel.onchange = mostrar;
+    vistas[3] = {
+      entrar: () => { escenario.mudar($('#fase-3'), true); mostrar(); escenario.activar(); },
+      salir: () => escenario.pausar(),
     };
-    const abrirLab = (cual) => {
-      pestana = cual;
-      $$('[data-lab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.lab === cual));
-      $$('[data-panel-lab]').forEach((s) => { s.hidden = s.dataset.panelLab !== cual; });
-      activar();
-    };
-    $$('[data-lab]').forEach((b) => { b.onclick = () => abrirLab(b.dataset.lab); });
-
-    const hecha = (l) => !!progreso.datos.cartuchos[l.id]?.veces;
-    let actual = lecciones.find((l) => !hecha(l)) || lecciones[0];
-    function mostrar(l) {
-      actual = l;
-      const i = lecciones.indexOf(l);
-      caja.innerHTML = `
-        <div class="fila"><label class="elige-leccion"><span class="oculto">Lección</span><select>${[0, 1].map((n) => `<optgroup label="Nivel ${n}: ${NIVELES[n]}">${lecciones.filter((x) => x.nivel === n).map((x) => `<option value="${x.id}">${hecha(x) ? '✓ ' : ''}${seguro(x.titulo)}</option>`).join('')}</optgroup>`).join('')}</select></label></div>
-        <div class="texto-leccion">
-          <h2>${seguro(l.titulo)}</h2>
-          ${l.secciones.map((s) => `<h3>${seguro(s.titulo)}</h3><p>${PS.conGlosario(s.texto)}</p>`).join('')}
-          <div class="pruebas"><h3>Compruébalo en 3D</h3>${(l.pruebas || []).map((p, k) => `<button type="button" data-prueba="${k}">${seguro(p.rotulo)}</button>`).join('')}</div>
-          ${l.pregunta ? `<div class="pregunta"><h3>${seguro(l.pregunta.texto)}</h3>${l.pregunta.opciones.map((o, k) => `<button type="button" data-op="${k}">${seguro(o)}</button>`).join('')}<p role="status"></p></div>` : ''}
-        </div>
-        <div class="fila pie-leccion"><button type="button" class="otra-leccion">${i < lecciones.length - 1 ? 'Siguiente lección' : 'Volver a la primera'}</button></div>`;
-      $('.pie-leccion', caja).append(botonSiguiente('Ir al Gimnasio →', 3));
-      const sel = $('select', caja);
-      sel.value = l.id;
-      sel.onchange = () => mostrar(lecciones.find((x) => x.id === sel.value));
-      $('.otra-leccion', caja).onclick = () => mostrar(lecciones[(i + 1) % lecciones.length]);
-      $$('[data-prueba]', caja).forEach((b) => {
-        b.onclick = () => {
-          abrirLab('ondas');
-          lab.comparar(...l.pruebas[b.dataset.prueba].notas);
-          lab.oir('ab');
-        };
-      });
-      $$('[data-op]', caja).forEach((b) => {
-        b.onclick = () => {
-          const ok = +b.dataset.op === l.pregunta.correcta;
-          $$('[data-op]', caja).forEach((x) => { x.className = ''; });
-          b.className = ok ? 'bien' : 'mal';
-          $('.pregunta p', caja).textContent = ok ? `Correcto. ${l.pregunta.porque}` : 'Todavía no. Vuelve a leer el patrón y prueba otra vez.';
-          if (!ok) return;
-          progreso.registrarResultado(l.id, 1);
-          // Un nivel se supera al completar todas sus lecciones.
-          for (const n of [0, 1]) if (progreso.datos.nivel === n && lecciones.filter((x) => x.nivel === n).every(hecha)) progreso.desbloquear(n + 1);
-          const op = [...sel.options].find((x) => x.value === l.id);
-          if (!op.textContent.startsWith('✓')) op.textContent = `✓ ${op.textContent}`;
-          pintarBarra();
-        };
-      });
-      lab.comparar(...l.laboratorio);
-    }
-    mostrar(actual);
-    vistas[3] = { entrar: activar, salir: () => { lab.pausar(); postura.pausar(); } };
   }
 
-  // --- Fase 4 ---
   function montarGimnasio() {
     const gim = new PS.Gimnasio($('#fase-4'), motor, marcoTeclado);
-    $('.cabeza-gim').append(botonSiguiente('Ir a Repertorio →', 4));
     vistas[4] = { entrar: () => gim.activar(), salir: () => gim.desactivar() };
   }
 
-  // --- Fase 5 ---
+  // --- Repertorio ---
   let importados = [];
   try {
     importados = (JSON.parse(almacen?.getItem(IMPORTADOS)) || []).filter((c) => !PS.validarCartucho(c).length);
@@ -197,88 +147,105 @@
     }
   }
 
+  // Una obra pendiente se completa con el archivo que cargaste para ella.
+  let canciones = [];
+  const obra = (id) => importados.find((x) => x.obra === id || x.id === id) || canciones.find((c) => c.id === id);
+
   let repertorio;
-  function montarRepertorio(canciones) {
+  function montarRepertorio() {
     const extremo = document.createElement('div');
     extremo.className = 'grupo';
     extremo.innerHTML = `<label><span class="oculto">Pieza</span><select class="pieza"></select></label>
-      <label><span class="oculto">Nivel del arreglo</span><select class="nivel-pieza"></select></label>
+      <label><span class="oculto">Versión del arreglo</span><select class="version"></select></label>
+      <label><span class="oculto">Sección</span><select class="seccion"></select></label>
       <button type="button" class="cargar-mid">Cargar .mid</button>`;
-    const p = new PS.Practica(motor, { marcoTeclado, conVistas: true, extremo, bpm: [20, 160] });
+    const p = new PS.Practica(motor, { marcoTeclado, extremo, secuencia: true });
     const vacia = document.createElement('div');
     vacia.className = 'pieza-vacia tarjeta';
     p.raiz.append(vacia);
-    const sobre = document.createElement('button');
-    sobre.type = 'button';
-    sobre.className = 'sobre';
-    sobre.textContent = 'Acerca de';
-    const quitar = document.createElement('button');
-    quitar.type = 'button';
-    quitar.className = 'quitar';
-    quitar.textContent = 'Quitar';
-    $('.controles', p.raiz).append(quitar, sobre, botonSiguiente('Terminar ✓', 5));
+    const boton = (clase, texto) => Object.assign(document.createElement('button'), { type: 'button', className: clase, textContent: texto });
+    const sobre = boton('sobre', 'Acerca de');
+    const quitar = boton('quitar', 'Quitar');
+    $('.controles', p.raiz).append(quitar, sobre);
     $('#fase-5').append(p.raiz);
-    const sel = $('.pieza', extremo);
-    const niv = $('.nivel-pieza', extremo);
+    const [sel, ver, sec] = ['.pieza', '.version', '.seccion'].map((s) => $(s, extremo));
 
-    // Una obra pendiente se completa con el archivo que cargaste para ella.
-    const lista = () => [
-      ...canciones.map((c) => importados.find((x) => x.obra === c.id) || c),
-      ...importados.filter((x) => !x.obra),
-    ];
+    const lista = () => [...canciones.map((c) => obra(c.id)), ...importados.filter((x) => !x.obra)];
     const actual = () => lista().find((c) => c.id === sel.value);
     function listar(elegida) {
       sel.replaceChildren(...lista().map((c) => new Option(`${c.titulo}${c.autor ? ` · ${c.autor}` : ''}${c.pendiente ? ' (falta .mid)' : ''}`, c.id)));
       if (elegida) sel.value = elegida;
     }
+    let plan;
+    function rotular() {
+      const van = p.indice;
+      sec.replaceChildren(...plan.tareas.map((t, i) => new Option(`${p.lista(t) ? '✓ ' : ''}${t.titulo}`, i)));
+      sec.value = van;
+    }
+    function elegir(i) {
+      p.planear(plan, i);
+      rotular();
+    }
     function poner() {
       const c = actual();
       quitar.hidden = !c.importado;
-      niv.hidden = !!c.pendiente;
+      ver.hidden = sec.hidden = sobre.hidden = !!c.pendiente;
       vacia.hidden = !c.pendiente;
-      sobre.hidden = !!c.pendiente;
       sobre.onclick = () => {
         motor.pausar();
-        p.informar(c.titulo, `${c.descripcion ? c.descripcion + ' ' : ''}Fuente: ${c.fuente}. Los dedos son una sugerencia automática, y los arreglos fáciles usan solo notas del original.`);
+        p.informar(c.titulo, `${c.descripcion ? c.descripcion + ' ' : ''}Fuente: ${c.fuente}. Los dedos que no vienen en la fuente son una sugerencia automática. Las versiones 1 y 2 usan solo notas del original.`);
       };
       if (c.pendiente) {
         vacia.innerHTML = `<h2>${seguro(c.titulo)}</h2><p>${seguro(c.autor)}</p>
-          <p>Esta pieza tiene derechos de autor y no tengo una partitura verificada, así que no escribí sus notas de memoria. ${seguro(c.descripcion)}</p>
-          <ol><li><strong>Nivel 1</strong> Melodía y bajo simple</li><li><strong>Nivel 3</strong> Melodía y acompañamiento ligero</li><li><strong>Nivel 5</strong> Versión completa</li></ol>
+          <p>Esta obra tiene derechos de autor y no tengo una partitura verificada, así que no inventé sus notas. ${seguro(c.descripcion)}</p>
+          <ol>${Object.entries(PS.nombresVersion).map(([n, t]) => `<li><strong>Versión ${n}</strong> ${t}</li>`).join('')}</ol>
           <button type="button" class="principal">Cargar archivo .mid de ${seguro(c.titulo)}</button>`;
         $('button', vacia).onclick = () => elegirArchivo(c);
-        p.cargar(null);
+        p.planear({ tareas: [] });
         return;
       }
       const v = PS.versiones(c);
-      const antes = niv.value;
-      niv.replaceChildren(...v.map((x) => new Option(`Nivel ${x.nivel}: ${x.nombre}`, x.nivel)));
-      if (niv.dataset.de === c.id && v.some((x) => String(x.nivel) === antes)) niv.value = antes;
-      niv.dataset.de = c.id;
-      p.cargar(PS.conVersion(c, +niv.value));
+      ver.hidden = v.length < 2;
+      const antes = ver.value;
+      ver.replaceChildren(...v.map((x) => new Option(`Versión ${x.nivel}: ${x.nombre}`, x.nivel)));
+      if (ver.dataset.de === c.id && v.some((x) => String(x.nivel) === antes)) ver.value = antes;
+      ver.dataset.de = c.id;
+      const con = PS.conVersion(c, +ver.value);
+      const tramos = PS.tramos(con.compases).filter((t) => PS.manosDe(con, t).length);
+      if (tramos.length > 1) tramos.push([1, con.compases]);
+      plan = {
+        tareas: tramos.map(([a, b]) => ({ clave: `${con.id}:${a}-${b}`, titulo: a === 1 && b === con.compases ? 'Pieza completa' : `Compases ${a}-${b}`, cartucho: con, tramo: [a, b], bpm: con.bpm, meta: 0, reps: 2 })),
+        avance: (k) => progreso.seccion(k),
+        alSumar: () => { progreso.guardar(); rotular(); },
+        alElegir: elegir,
+        alCompletar: () => p.informar(`${c.titulo}, versión ${ver.value} completa ✓`, +ver.value < 3 && v.length > 1 ? 'Pasa a la versión siguiente.' : 'Ya es parte de tu repertorio. Tócala a ojos cerrados.'),
+      };
+      p.plan = plan;
+      const k = plan.tareas.findIndex((t) => !p.lista(t));
+      elegir(Math.max(0, k));
     }
     sel.onchange = poner;
-    niv.onchange = poner;
+    ver.onchange = poner;
+    sec.onchange = () => elegir(+sec.value);
     $('.cargar-mid', extremo).onclick = () => elegirArchivo(actual().pendiente ? actual() : null);
     quitar.onclick = () => {
-      const b = quitar;
-      if (b.dataset.seguro !== 'si') {
-        b.dataset.seguro = 'si';
-        b.textContent = '¿Seguro?';
-        setTimeout(() => { b.dataset.seguro = ''; b.textContent = 'Quitar'; }, 3000);
+      if (quitar.dataset.seguro !== 'si') {
+        quitar.dataset.seguro = 'si';
+        quitar.textContent = '¿Seguro?';
+        setTimeout(() => { quitar.dataset.seguro = ''; quitar.textContent = 'Quitar'; }, 3000);
         return;
       }
       importados = importados.filter((x) => x !== actual());
       guardarImportados();
-      b.dataset.seguro = '';
-      b.textContent = 'Quitar';
+      quitar.dataset.seguro = '';
+      quitar.textContent = 'Quitar';
       listar();
       poner();
     };
     listar(canciones.find((c) => !c.pendiente)?.id);
     let puesta = false;
     vistas[5] = { entrar: () => { p.activar(); if (!puesta) { puesta = true; poner(); } }, salir: () => p.desactivar() };
-    repertorio = { mostrar: (id) => { listar(id); poner(); } };
+    repertorio = { mostrar: (id) => { listar(id); if (lugar === 'libre' && libre === 5) poner(); else puesta = false; } };
   }
 
   // --- Importador .mid ---
@@ -329,6 +296,7 @@
         if (!guardarImportados()) avisos.push('No cabe en el almacenamiento del navegador: estará disponible solo hasta cerrar la página.');
         d.close();
         repertorio.mostrar(cartucho.id);
+        if (lugar === 'dia') ruta.refrescar();
         avisar(avisos.join(' '));
       } catch (err) {
         $('.error', d).textContent = err.message;
@@ -345,15 +313,16 @@
     const seg = Object.values(dias).reduce((s, x) => s + x.segundos, 0);
     const racha = progreso.racha();
     const nombre = new Map([...PS.todos, ...importados].map((c) => [c.id, c.titulo]));
-    const filas = Object.entries(hechos).filter(([id]) => !id.startsWith('leccion')).map(([id, c]) => {
-      const [base, n] = id.split('__n');
+    const filas = Object.entries(hechos).map(([id, c]) => {
+      const [, base, v] = /^(.*?)(?:__v(\d))?$/.exec(id);
       const t = { gimnasio_lectura: 'Lectura a primera vista', gimnasio_audiacion: 'Audiación' }[base] || nombre.get(base);
-      return t ? `<tr><td>${seguro(t)}${n ? `, nivel ${n}` : ''}</td><td>${c.veces ? `${Math.round(c.mejor * 100)} %` : '–'}</td><td>${seguro(c.auto || '–')}</td></tr>` : '';
+      return t && !base.startsWith('dia_') ? `<tr><td>${seguro(t)}${v ? `, versión ${v}` : ''}</td><td>${c.veces ? `${Math.round(c.mejor * 100)} %` : '–'}</td><td>${seguro(c.auto || '–')}</td></tr>` : '';
     }).join('');
+    const completos = dias30.filter((x) => progreso.diaCompleto(x.dia)).length;
     const d = $('#progreso');
     d.innerHTML = `<div class="fila"><h2 id="t-progreso">${titulo}</h2><button type="button" class="cerrar" aria-label="Cerrar">×</button></div>
-      <div class="cifras"><div><strong>${progreso.fasesHoy().length} de 5</strong><span>fases hoy</span></div><div><strong>${Math.round(seg / 60)} min</strong><span>de práctica</span></div><div><strong>${racha}</strong><span>${racha === 1 ? 'día seguido' : 'días seguidos'}</span></div></div>
-      <div class="dos"><div><h3>Niveles</h3><ol class="niveles">${NIVELES.map((n, i) => `<li class="${i < nivel ? 'pasado' : i === nivel ? 'actual' : ''}"><b>${i}</b> ${n}</li>`).join('')}</ol><p class="tenue">Un nivel se abre al responder todas las lecciones del anterior. Hoy hay lecciones para los niveles 0 y 1; los demás llegarán como cartuchos.</p></div>
+      <div class="cifras"><div><strong>${completos} de ${dias30.length}</strong><span>días de la ruta</span></div><div><strong>${Math.round(seg / 60)} min</strong><span>de práctica</span></div><div><strong>${racha}</strong><span>${racha === 1 ? 'día seguido' : 'días seguidos'}</span></div></div>
+      <div class="dos"><div><h3>Niveles</h3><ol class="niveles">${NIVELES.map((n, i) => `<li class="${i < nivel ? 'pasado' : i === nivel ? 'actual' : ''}"><b>${i}</b> ${n}</li>`).join('')}</ol><p class="tenue">Subes de nivel al completar sus días en Mi Ruta. Los niveles 5 a 10 están preparados y llegarán como días nuevos.</p></div>
       <div><h3>Piezas y ejercicios</h3>${filas ? `<table><thead><tr><th>Pieza</th><th>Precisión medida</th><th>Tu valoración</th></tr></thead><tbody>${filas}</tbody></table>` : '<p class="tenue">Aparecerán aquí al terminar tu primera pieza o rutina.</p>'}
       <h3>Nombres en las teclas</h3><div class="segmentos nombres">${[['letra', 'C D E'], ['latino', 'Do Re Mi'], ['ninguno', 'Ocultos']].map(([v, t]) => `<button type="button" data-nombres="${v}" aria-pressed="${(progreso.datos.ajustes.nombres || 'letra') === v}">${t}</button>`).join('')}</div>
       <h3>Volumen de la app</h3><input type="range" class="volumen" min="0" max="1" step="0.01" value="${motor.audio.volumen}" aria-label="Volumen">
@@ -364,7 +333,7 @@
       b.onclick = () => {
         progreso.ajustar('nombres', b.dataset.nombres);
         $$('[data-nombres]', d).forEach((x) => x.setAttribute('aria-pressed', x === b));
-        if (fase !== 4) teclado.rotular(b.dataset.nombres);
+        if (!marcoTeclado.closest('.gimnasio')) teclado.rotular(b.dataset.nombres);
       };
     });
     $('.volumen', d).oninput = (e) => motor.audio.fijarVolumen(+e.target.value);
@@ -381,7 +350,7 @@
       if (!archivo) return;
       try {
         progreso.importar(await archivo.text());
-        pintarBarra();
+        irA('inicio');
         abrirProgreso('Progreso restaurado');
       } catch (err) {
         $('.estado', d).textContent = err.message;
@@ -424,18 +393,26 @@
   $('#modo').onclick = () => { motor.pausar(); dialogoModo(); };
 
   // --- Arranque ---
+  let dias30 = [];
   (async () => {
     motor.audio.fijarVolumen(progreso.datos.ajustes.volumen ?? 0.8);
     const { cartuchos, fallos } = await PS.cargarCartuchos(PS.indice);
     PS.todos = cartuchos;
     const de = (tipo) => cartuchos.filter((c) => c.tipo === tipo);
-    montarCalentamiento(de('ejercicio'));
-    montarTeoria(de('leccion'));
+    canciones = de('cancion');
+    const lecciones = de('leccion');
+    dias30 = lecciones.filter((l) => l.dia).sort((a, b) => a.dia - b.dia);
+    montarDedos(de('ejercicio').filter((c) => !c.improvisa));
+    montarTeoria(lecciones);
     montarGimnasio();
-    montarRepertorio(de('cancion'));
-    // Retoma en la primera fase que falta hoy.
-    const hechas = progreso.fasesHoy();
-    irA([1, 2, 3, 4, 5].find((n) => !hechas.includes(n)) || 1);
+    montarRepertorio();
+    ruta = new PS.Ruta({
+      inicio: $('#inicio'), dia: $('#dia'), motor, marcoTeclado, escenario, dias: dias30,
+      ejercicios: new Map(de('ejercicio').map((c) => [c.id, c])), obra, cargarMid: elegirArchivo, alCambiar: () => { lugar = 'dia'; $('#inicio').hidden = true; $('#dia').hidden = false; pintarBarra(); },
+    });
+    ruta.alSalir = () => irA('inicio');
+    progreso.fijarNivel(ruta.plan(ruta.abierto).nivel);
+    irA('inicio');
     motor.midi.reconectar();
     if (fallos.length) avisar('No se cargó: ' + fallos.map((f) => `${f.archivo} (${f.motivo})`).join(', '));
     else if (!progreso.persistente) avisar('Este navegador no permite guardar aquí: el progreso se perderá al cerrar la página.');

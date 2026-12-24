@@ -4,14 +4,16 @@
   const CLAVE = 'pianoStudio.progreso';
   const VERSION = 1;
 
-  const vacio = () => ({ version: VERSION, nivel: 0, dias: {}, cartuchos: {}, ajustes: {} });
+  const vacio = () => ({ version: VERSION, nivel: 0, dias: {}, cartuchos: {}, ajustes: {}, ruta: { dias: {} }, secciones: {} });
   const esObjeto = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
   const valido = (d) =>
     esObjeto(d) && d.version === VERSION &&
     Number.isInteger(d.nivel) && d.nivel >= 0 && d.nivel <= 10 &&
     ['dias', 'cartuchos', 'ajustes'].every((k) => esObjeto(d[k])) &&
     Object.values(d.dias).every((x) => esObjeto(x) && Number.isFinite(x.segundos) && Number.isFinite(x.notas)) &&
-    Object.values(d.cartuchos).every(esObjeto);
+    Object.values(d.cartuchos).every(esObjeto) &&
+    (d.secciones === undefined || esObjeto(d.secciones)) &&
+    (d.ruta === undefined || (esObjeto(d.ruta) && esObjeto(d.ruta.dias) && Object.values(d.ruta.dias).every((x) => esObjeto(x) && Array.isArray(x.hechos))));
 
   // Fecha local, no UTC: practicar de noche cuenta para el día correcto.
   const claveDia = (f) =>
@@ -28,7 +30,7 @@
         if (texto) {
           let leido = null;
           try { leido = JSON.parse(texto); } catch { /* se respalda abajo */ }
-          if (valido(leido)) this.datos = leido;
+          if (valido(leido)) this.datos = { ...vacio(), ...leido };
           else almacen.setItem(CLAVE + '.ilegible', texto); // nunca se pisa sin copia
         }
         this.guardar();
@@ -58,15 +60,38 @@
       this.guardar();
     }
 
-    // Fases (1 a 5) terminadas hoy.
-    fasesHoy() {
-      return this.datos.dias[claveDia(this.hoy())]?.fases || [];
+    // --- Ruta guiada ---
+    // Avance de un día de la ruta: bloques hechos (1 a 5) y cuánto va de cada meta.
+    diaRuta(n) {
+      const { dias } = this.datos.ruta;
+      return (dias[n] = dias[n] || { hechos: [], avance: {} });
     }
 
-    terminarFase(n) {
-      const dia = this._dia();
-      dia.fases = [...new Set([...(dia.fases || []), n])].sort();
+    diaCompleto(n) {
+      return (this.datos.ruta.dias[n]?.hechos.length || 0) === 5;
+    }
+
+    // Último día abierto: el primero sin completar.
+    diaAbierto(total) {
+      let n = 1;
+      while (n < total && this.diaCompleto(n)) n++;
+      return n;
+    }
+
+    // Los bloques van en orden: solo se puede cerrar el primero que falta.
+    terminarBloque(dia, bloque) {
+      const d = this.diaRuta(dia);
+      if (d.hechos.length !== bloque - 1) return false;
+      d.hechos.push(bloque);
+      if (d.hechos.length === 5) d.fin = claveDia(this.hoy());
       this.guardar();
+      return true;
+    }
+
+    // Repeticiones logradas de una sección con cada mano.
+    seccion(clave) {
+      const s = this.datos.secciones;
+      return (s[clave] = s[clave] || { L: 0, R: 0, LR: 0 });
     }
 
     // Lo que tú dices de tu ejecución en Modo Atril. Va aparte de la precisión medida.
@@ -85,8 +110,9 @@
       this.guardar();
     }
 
-    desbloquear(nivel) {
-      this.datos.nivel = Math.min(10, Math.max(this.datos.nivel, nivel));
+    fijarNivel(nivel) {
+      if (this.datos.nivel === nivel) return;
+      this.datos.nivel = nivel;
       this.guardar();
     }
 
@@ -116,7 +142,7 @@
       let d;
       try { d = JSON.parse(texto); } catch { d = null; }
       if (!valido(d)) throw new Error('El archivo no es una copia de progreso válida.');
-      this.datos = d;
+      this.datos = { ...vacio(), ...d };
       this.guardar();
     }
   }

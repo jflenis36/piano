@@ -12,33 +12,23 @@
 <body>
 <header class="barra-superior">
   <div class="titulo"><h1>Conservatorio Yamaha PSR-E383</h1><p id="nivel"></p></div>
-  <nav class="fases" aria-label="Fases de la sesión de hoy">
-    <button type="button" data-fase="1"><b>1. Setup PSR-E383</b><small>1 min</small></button>
-    <button type="button" data-fase="2"><b>2. Calentamiento</b><small>5 a 10 min</small></button>
-    <button type="button" data-fase="3"><b>3. Teoría y Ondas 3D</b><small>10 min</small></button>
-    <button type="button" data-fase="4"><b>4. Gimnasio Conservatorio</b><small>15 min</small></button>
-    <button type="button" data-fase="5"><b>5. Repertorio</b><small>15 a 20 min</small></button>
+  <nav class="pestanas-app" aria-label="Secciones">
+    <button type="button" data-modo-app="ruta">Mi Ruta</button>
+    <button type="button" data-modo-app="libre">Estudio Libre<span> / Sandbox</span></button>
   </nav>
+  <nav class="fases"></nav>
   <div class="derecha">
     <button type="button" id="modo"><i></i><span>Modo Atril</span></button>
-    <button type="button" id="abrir-progreso">Progreso y Niveles</button>
+    <button type="button" id="abrir-progreso">Progreso<span> y Niveles</span></button>
   </div>
 </header>
 <p id="aviso" role="status" hidden><span></span><button type="button" aria-label="Cerrar aviso">×</button></p>
 <main>
-  <section id="fase-1" class="fase setup"></section>
+  <section id="inicio"></section>
+  <section id="dia" hidden></section>
+  <section id="fase-1" class="fase setup" hidden></section>
   <section id="fase-2" class="fase" hidden></section>
-  <section id="fase-3" class="fase teoria" hidden>
-    <article class="tarjeta leccion"></article>
-    <div class="tarjeta laboratorio">
-      <div class="segmentos pestanas" role="tablist" aria-label="Laboratorio 3D">
-        <button type="button" role="tab" data-lab="ondas" aria-selected="true">Comparador de Vibraciones 3D</button>
-        <button type="button" role="tab" data-lab="postura" aria-selected="false">Anatomía 3D de Postura</button>
-      </div>
-      <div class="lab" data-panel-lab="ondas"></div>
-      <div class="lab" data-panel-lab="postura" hidden></div>
-    </div>
-  </section>
+  <section id="fase-3" class="fase teoria" hidden><article class="tarjeta leccion"></article></section>
   <section id="fase-4" class="fase gimnasio" hidden></section>
   <section id="fase-5" class="fase" hidden></section>
 </main>
@@ -70,7 +60,13 @@
 <script src="motor/escena3d.js"></script>
 <script src="motor/laboratorio.js"></script>
 <script src="motor/postura.js"></script>
+<script src="motor/teclado3d.js"></script>
+<script src="motor/pentagrama3d.js"></script>
+<script src="motor/ritmo3d.js"></script>
+<script src="motor/escenario.js"></script>
+<script src="motor/leccion.js"></script>
 <script src="motor/gimnasio.js"></script>
+<script src="motor/ruta.js"></script>
 <script src="cartuchos/indice.js"></script>
 <script src="motor/interfaz.js"></script>
 </body>

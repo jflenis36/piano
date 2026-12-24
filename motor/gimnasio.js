@@ -1,13 +1,8 @@
-// Fase 4: Sniper Táctil, lectura a primera vista y audiación.
+// Gimnasio de conservatorio: Sniper Táctil, lectura a primera vista, audiación e improvisación.
+// Libre, o con una tarea y una meta de aciertos cuando lo usa la Ruta.
 (function (g) {
   const PS = (g.PianoStudio = g.PianoStudio || {});
   const LATINO = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si'];
-  const PISTA = [
-    'A la izquierda del grupo de 2 negras', 'La primera del grupo de 2 negras', 'Entre las 2 negras', 'La segunda del grupo de 2 negras',
-    'A la derecha del grupo de 2 negras', 'A la izquierda del grupo de 3 negras', 'La primera del grupo de 3 negras',
-    'Entre la primera y la segunda del grupo de 3', 'La del centro del grupo de 3 negras', 'Entre la segunda y la tercera del grupo de 3',
-    'La última del grupo de 3 negras', 'A la derecha del grupo de 3 negras',
-  ];
   const ZONA = { 2: 'primera zona, la más grave', 3: 'segunda zona', 4: 'zona central', 5: 'cuarta zona', 6: 'quinta zona, la más aguda' };
   const boton = (t, clase = '') => `<button type="button" class="${clase}">${t}</button>`;
 
@@ -46,6 +41,7 @@
             <button type="button" role="tab" data-g="sniper">Sniper Táctil</button>
             <button type="button" role="tab" data-g="lectura">Lectura a Primera Vista</button>
             <button type="button" role="tab" data-g="oido">Oído Interno (Audiación)</button>
+            <button type="button" role="tab" data-g="improvisa">Improvisación</button>
           </div>
           <div class="marcador" aria-label="Puntuación en vivo"></div>
         </div>
@@ -66,7 +62,7 @@
         </section>
         <section class="tarjeta" data-panel="lectura" hidden>
           <div class="fila">
-            <label>Dificultad <select class="l-dif"><option value="1">1. Pasos y un salto</option><option value="2">2. Corcheas</option><option value="3">3. Síncopas</option></select></label>
+            <label>Dificultad <select class="l-dif"><option value="0">0. Cinco dedos en Do</option><option value="1">1. Pasos y un salto</option><option value="2">2. Corcheas</option><option value="3">3. Síncopas</option></select></label>
             <label>Manos <select class="l-manos"><option value="R">Derecha</option><option value="L">Izquierda</option><option value="LR">Juntas</option></select></label>
             <label class="tempo"><output class="l-bpm-v">50</output><input type="range" class="l-bpm" min="30" max="120" value="50" aria-label="Velocidad en BPM"><span>BPM</span></label>
             ${boton('Nuevo fragmento', 'l-nuevo')}${boton('Tocar con metrónomo', 'l-tocar principal')}${boton('Oír cómo suena', 'l-oir')}
@@ -77,12 +73,23 @@
         </section>
         <section class="tarjeta" data-panel="oido" hidden>
           <div class="fila">
-            <label>Dificultad <select class="o-dif"><option value="1">1. Pasos y un salto</option><option value="2">2. Corcheas</option><option value="3">3. Síncopas</option></select></label>
+            <label>Dificultad <select class="o-dif"><option value="0">0. Cinco dedos en Do</option><option value="1">1. Pasos y un salto</option><option value="2">2. Corcheas</option><option value="3">3. Síncopas</option></select></label>
             ${boton('Nueva frase', 'o-nueva')}${boton('Oír solo la primera nota', 'o-primera')}${boton('Imaginar 5 segundos', 'o-imaginar principal')}${boton('Oír la frase', 'o-oir')}
           </div>
           <p class="aviso-gim" role="status"></p>
           <div class="hoja-gim o-hoja"></div>
           <div class="fila acciones o-juicio" hidden><span>¿Sonó como la imaginaste?</span>${boton('Sí, igual', 'o-si verde')}${boton('Distinta', 'o-no')}</div>
+        </section>
+        <section class="tarjeta" data-panel="improvisa" hidden>
+          <div class="fila">
+            <label>Progresión <select class="i-base"></select></label>
+            <label class="tempo"><output class="i-bpm-v">60</output><input type="range" class="i-bpm" min="40" max="100" value="60" aria-label="Velocidad en BPM"><span>BPM</span></label>
+            ${boton('Empezar', 'i-tocar principal')}
+          </div>
+          <p class="aviso-gim" role="status"></p>
+          <div class="i-acordes"></div>
+          <p class="i-reglas"></p>
+          <div class="fila acciones i-juicio" hidden><span>¿Improvisaste sin parar en esta vuelta?</span>${boton('Sí, sin parar', 'i-si verde')}${boton('Me detuve', 'i-no')}</div>
         </section>
         <div class="sitio-teclado"></div>`;
       this.$ = (s) => raiz.querySelector(s);
@@ -116,7 +123,7 @@
       $('.l-bpm').oninput = (e) => { $('.l-bpm-v').value = e.target.value; motor.transporte.cambiarBpm(+e.target.value); };
       $('.l-tocar').onclick = () => this._sonar('lectura', false);
       $('.l-oir').onclick = () => this._sonar('lectura', true);
-      $('.l-si').onclick = () => { this._punto(true); this.nuevaLectura(); };
+      $('.l-si').onclick = () => { this._punto(true); if (!this.cumplida) this.nuevaLectura(); };
       $('.l-no').onclick = () => { this._punto(false); $('.l-juicio').hidden = true; this._aviso('Repite el mismo fragmento más lento, o pide uno nuevo.'); };
 
       // Audiación
@@ -128,13 +135,26 @@
       };
       $('.o-imaginar').onclick = () => this._imaginar();
       $('.o-oir').onclick = () => { this._pararCuenta(); this._sonar('oido', true); };
-      $('.o-si').onclick = () => { this._punto(true); this.nuevaFrase(); };
+      $('.o-si').onclick = () => { this._punto(true); if (!this.cumplida) this.nuevaFrase(); };
       $('.o-no').onclick = () => { this._punto(false); $('.o-juicio').hidden = true; this._aviso('Óyela otra vez siguiendo el cursor y vuelve a imaginarla.'); };
+
+      // Improvisación: la app toca los acordes y tú inventas encima.
+      this.bases = (PS.todos || []).filter((c) => c.improvisa);
+      $('.i-base').replaceChildren(...this.bases.map((c) => new Option(c.titulo, c.id)));
+      $('.i-base').onchange = () => this.ponerBase();
+      $('.i-bpm').oninput = (e) => { $('.i-bpm-v').value = e.target.value; motor.transporte.cambiarBpm(+e.target.value); };
+      $('.i-tocar').onclick = () => this._sonarBase();
+      $('.i-si').onclick = () => { $('.i-juicio').hidden = true; this._punto(true); if (this.activa && !this.cumplida) this._sonarBase(); };
+      $('.i-no').onclick = () => { $('.i-juicio').hidden = true; this._punto(false); this._aviso('Usa menos notas: una por compás basta. Lo importante es no soltar el pulso.'); };
 
       motor.addEventListener('nota', ({ detail }) => this.activa && this.pestana === 'sniper' && this._tocada(detail.midi));
       motor.addEventListener('fin', ({ detail }) => this.activa && this._fin(detail));
       motor.addEventListener('estado', () => this.activa && this._botones());
-      motor.addEventListener('pulso', ({ detail: p }) => this.activa && this.pestana !== 'sniper' && this._aviso(p.previa ? `Prepárate: ${p.pulso}` : `Compás ${p.compas}`));
+      motor.addEventListener('pulso', ({ detail: p }) => {
+        if (!this.activa || this.pestana === 'sniper') return;
+        if (this.pestana === 'improvisa' && !p.previa) this._acorde(p.compas);
+        this._aviso(p.previa ? `Prepárate: ${p.pulso}` : `Compás ${p.compas}`);
+      });
       let espera;
       new ResizeObserver(() => { clearTimeout(espera); espera = setTimeout(() => this.activa && this._dibujar(), 120); }).observe(raiz);
     }
@@ -146,7 +166,7 @@
       this.abrir(this.pestana);
       const cuadro = () => {
         if (!this.activa) return;
-        const p = this.motor.modo === 'guia' && this.motor.posicion();
+        const p = this.pestana !== 'improvisa' && this.motor.modo === 'guia' && this.motor.posicion();
         if (p) (this.pestana === 'oido' ? this.oido : this.lectura).mover(Math.max(0, p.pieza));
         requestAnimationFrame(cuadro);
       };
@@ -178,8 +198,37 @@
       this._verTeclado();
       if (cual === 'sniper') this.otra();
       else if (cual === 'lectura') { if (this.fragmento) this._dibujar(); else this.nuevaLectura(); }
+      else if (cual === 'improvisa') this.ponerBase();
       else if (this.frase) this._dibujar();
       else this.nuevaFrase();
+    }
+
+    // tarea: { tipo: 'sniper' | 'lectura' | 'oido' | 'improvisa', meta, …ajustes }. van: aciertos ya logrados.
+    fijarTarea(tarea, van, alAcertar) {
+      const { $ } = this;
+      this.tarea = tarea;
+      this.van = van;
+      this.alAcertar = alAcertar;
+      this.cumplida = false;
+      this.raiz.classList.toggle('guiada', !!tarea);
+      if (!tarea) return;
+      const t = { ver: 'nombres', teclas: 'b', zona: 1, dif: 0, manos: 'R', bpm: 50, ...tarea };
+      this.clases = t.clases;
+      this.ver = t.ver;
+      this.raiz.querySelectorAll('[data-ver]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.ver === t.ver));
+      $('.s-teclas').value = t.teclas;
+      $('.s-zona').value = t.zona;
+      $('.s-voz').checked = t.ver === 'ciego';
+      $('.l-dif').value = $('.o-dif').value = t.dif;
+      $('.l-manos').value = t.manos;
+      $('.l-bpm').value = $('.l-bpm-v').value = t.bpm;
+      $('.i-bpm').value = $('.i-bpm-v').value = t.bpm;
+      if (t.base) $('.i-base').value = t.base;
+      this.fragmento = this.frase = null;
+      this.puntos = {};
+      this.marcador.cero();
+      this.pestana = t.tipo;
+      if (this.activa) this.abrir(t.tipo);
     }
 
     _aviso(t, clase = '') {
@@ -190,6 +239,43 @@
 
     _punto(ok) {
       this.marcador.anotar(ok);
+      if (!ok || !this.tarea) return;
+      this.van++;
+      this.cumplida = this.van >= this.tarea.meta;
+      this.alAcertar(this.van);
+    }
+
+    // --- Improvisación ---
+    ponerBase() {
+      this.motor.detener();
+      this._limpiarTeclado();
+      const base = this.bases.find((c) => c.id === this.$('.i-base').value);
+      if (!base) return;
+      this.base = base;
+      const { acordes, escala, consejo } = base.improvisa;
+      this.$('.i-acordes').innerHTML = acordes.map((a, i) => `<div data-a="${i}"><small>${a.grado}</small><strong>${a.nombre}</strong><span>${a.notas.map((n) => PS.notas.nombre(60 + n).replace(/\d/, '')).join(' ')}</span></div>`).join('');
+      this.$('.i-reglas').textContent = consejo;
+      this.$('.i-juicio').hidden = true;
+      for (let m = 60; m <= 84; m++) if (escala.includes(m % 12)) this.motor.teclado.marcar(m, 'segura');
+      this._aviso('Teclas en ámbar suave: todas suenan bien. Las que se encienden son las del acorde del momento.');
+    }
+
+    _acorde(compas) {
+      const i = (compas - 1) % this.base.improvisa.acordes.length;
+      this.raiz.querySelectorAll('[data-a]').forEach((d) => d.classList.toggle('ahora', +d.dataset.a === i));
+      const { notas } = this.base.improvisa.acordes[i];
+      for (let m = 60; m <= 84; m++) this.motor.teclado[notas.includes(m % 12) ? 'marcar' : 'desmarcar'](m, 'fuerte');
+    }
+
+    _sonarBase() {
+      const { motor } = this;
+      if (motor.modo) return motor.detener();
+      motor.insertar(this.base);
+      Object.assign(motor, { manos: { L: true, R: true }, metronomo: true, sonarGuia: true });
+      motor.transporte.cambiarBpm(+this.$('.i-bpm').value);
+      this.$('.i-juicio').hidden = true;
+      this.queSuena = { cual: 'improvisa', conSonido: true };
+      return motor.iniciar('guia');
     }
 
     // --- Sniper Táctil ---
@@ -207,7 +293,7 @@
       const { teclado, progreso } = this.motor;
       this.marcoTeclado.classList.remove('oscuro');
       teclado.rotular(progreso.datos.ajustes.nombres || 'letra');
-      for (const m of teclado.teclas.keys()) teclado.desmarcar(m, 'respuesta', 'fallo');
+      for (const m of teclado.teclas.keys()) teclado.desmarcar(m, 'respuesta', 'fallo', 'segura', 'fuerte');
     }
 
     otra() {
@@ -216,12 +302,12 @@
       for (const m of teclado.teclas.keys()) teclado.desmarcar(m, 'respuesta', 'fallo');
       this.marcoTeclado.classList.toggle('oscuro', this.ver === 'ciego');
       const [a, b] = { 1: [60, 71], 3: [48, 83], 5: [36, 96] }[this.$('.s-zona').value];
-      const lista = Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((m) => m !== this.meta && (this.$('.s-teclas').value === 't' || !PS.notas.esNegra(m)));
+      const lista = Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((m) => m !== this.meta && (this.clases ? this.clases.includes(m % 12) : this.$('.s-teclas').value === 't' || !PS.notas.esNegra(m)));
       this.meta = lista[Math.floor(Math.random() * lista.length)];
       this.resuelta = false;
       const o = PS.notas.octava(this.meta);
       this.$('.objetivo').textContent = `${PS.notas.nombre(this.meta)} · ${LATINO[this.meta % 12]}`;
-      this.$('.pista').textContent = this.meta === 96 ? 'El último Do, en el extremo derecho' : `${PISTA[this.meta % 12]}, ${ZONA[o]}`;
+      this.$('.pista').textContent = this.meta === 96 ? PS.pistaTecla(96) : `${PS.pistaTecla(this.meta)}, ${ZONA[o]}`;
       this.$('.s-juicio').hidden = true;
       this.$('.s-ver').hidden = false;
       this._aviso(this.ver === 'ciego' ? 'Cierra los ojos, busca las negras con los dedos y toca. Después pulsa Ver y oír.' : 'Búscala en tu Yamaha y pulsa Ver y oír, o tócala aquí abajo.');
@@ -268,7 +354,7 @@
       this.marcoTeclado.classList.remove('oscuro');
       this.motor.teclado.marcar(this.meta, 'respuesta');
       this._aviso(ok ? '¡Exacto!' : 'Bien visto. Fíjate en la pista y sigue.', ok ? 'bien' : 'mal');
-      this.sigue = setTimeout(() => this.activa && this.otra(), 1100);
+      this.sigue = setTimeout(() => this.activa && !this.cumplida && this.otra(), 1100);
     }
 
     // --- Partituras inéditas ---
@@ -291,7 +377,7 @@
 
     _dibujar() {
       const [p, c, hoja] = this.pestana === 'oido' ? [this.oido, this.frase, this.$('.o-hoja')] : [this.lectura, this.fragmento, this.$('.l-hoja')];
-      if (!c || this.pestana === 'sniper' || !hoja.clientHeight) return;
+      if (!c || !['lectura', 'oido'].includes(this.pestana) || !hoja.clientHeight) return;
       const ancho = hoja.clientWidth;
       p.dibujar(c, { escala: Math.max(0.85, Math.min(1.5, hoja.clientHeight / 235, ancho / 620)) });
     }
@@ -313,16 +399,24 @@
       const suena = this.motor.modo === 'guia' && this.queSuena;
       this.$('.l-tocar').textContent = suena && !suena.conSonido ? 'Detener' : 'Tocar con metrónomo';
       this.$('.l-oir').textContent = suena && suena.cual === 'lectura' && suena.conSonido ? 'Detener' : 'Oír cómo suena';
+      this.$('.i-tocar').textContent = suena && suena.cual === 'improvisa' ? 'Detener' : 'Empezar';
       this.$('.o-oir').textContent = suena && suena.cual === 'oido' ? 'Detener' : 'Oír la frase';
     }
 
     _fin({ completa, resultado }) {
       if (this.pestana === 'sniper') return;
       const { cual, conSonido } = this.queSuena || {};
+      if (cual === 'improvisa') {
+        if (!completa) return;
+        this._aviso('Vuelta completa.');
+        this.$('.i-juicio').hidden = false;
+        return;
+      }
       if (resultado && !conSonido) {
         const ok = resultado.precision >= 0.8;
         this._punto(ok);
         this._aviso(`${resultado.acertadas} de ${resultado.pedidas} notas, ${resultado.aTiempo} a tiempo.`, ok ? 'bien' : 'mal');
+        if (ok && !this.cumplida) setTimeout(() => this.activa && !this.motor.modo && this.nuevaLectura(), 2200);
         return;
       }
       if (!completa) return;

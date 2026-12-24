@@ -2,12 +2,15 @@
 
 App para aprender piano con un Yamaha PSR-E383. Funciona por completo en el navegador, sin servidor ni base de datos.
 
-Para usarla, abre `index.html`. No hay que instalar nada.
+Para usarla, abre https://jflenis36.github.io/piano/ o el archivo `index.html`. No hay que instalar nada.
+
+- **Mi Ruta** es la pantalla principal: 30 días, cada uno con cinco bloques en orden estricto. Cada bloque tiene una meta; al cumplirla se abre el siguiente, y al cerrar los cinco se abre el día siguiente.
+- **Estudio Libre / Sandbox** reúne todo sin orden: panel, dedos, teoría y 3D, gimnasio y repertorio.
 
 ## Estructura
 
-- `motor/`: el motor base (`PianoStudioEngine`) y las cinco fases de la sesión. No contiene lecciones ni canciones.
-- `cartuchos/`: un archivo por lección, canción o ejercicio.
+- `motor/`: el motor base (`PianoStudioEngine`), la ruta guiada (`ruta.js`), las escenas 3D (`escenario.js`) y el Estudio Libre. No contiene lecciones ni canciones.
+- `cartuchos/`: 30 días (`leccion_1.js` a `leccion_30.js`), ejercicios por nivel, estudios originales y canciones.
 - `librerias/`: Three.js r159 (3D) y VexFlow 4.2.5 (pentagrama), con sus licencias.
 - `docs/psr-e383.md`: controles del teclado comprobados con el manual oficial.
 - `pruebas/`: `node --test`.
@@ -42,25 +45,35 @@ PianoStudio.registrar({
 ```
 
 - Sin `dedo`, el motor sugiere uno.
-- Sin `versiones`, el motor crea los niveles 1, 3 y 5 quitando notas del original. Para escribirlas: `versiones: [{ nivel, nombre, notas }]`.
+- Sin `versiones`, el motor crea las versiones 1 (Esencia Melódica), 2 (Acompañamiento Armónico) y 3 (Arreglo Completo) quitando notas del original. Para escribirlas: `versiones: [{ nivel, nombre, notas }]`. Con `unaVersion: true` no se crean.
 - `pendiente: true` anuncia una obra sin notas, que se completa en la app con un `.mid`.
 - `PianoStudio.leerNotas('ini:dur:nota[:dedo] …')` permite escribir las notas de forma compacta; hay ejemplos en `cartuchos/`.
 
 El motor rechaza notas fuera de las 61 teclas o de los compases, y canciones sin `fuente`.
 
-### Lección
+- `improvisa: { acordes: [{ grado, nombre, notas }], escala, consejo }` convierte un ejercicio en base para improvisar (`notas` y `escala` de 0 a 11, con Do = 0).
+
+### Lección o día de la ruta
 
 ```js
 PianoStudio.registrar({
-  id: 'leccion_x', tipo: 'leccion', titulo: 'Título', nivel: 0,
+  id: 'dia_31', tipo: 'leccion', titulo: 'Título', nivel: 5,
   secciones: [{ titulo: 'Subtítulo', texto: 'Una **octava** son doce [[semitono|semitonos]].' }],
-  laboratorio: [60, 72],                                // notas que abre el comparador 3D
-  pruebas: [{ rotulo: 'Do4 y Do5', notas: [60, 72] }],  // botones que las hacen sonar
-  pregunta: { texto: '…', opciones: ['a', 'b'], correcta: 1, porque: '…' },
+  escena: { tipo: 'ondas', notas: [60, 72] },             // ondas, teclado, postura, pentagrama o ritmo
+  pruebas: [{ rotulo: 'Do4 y Sol4', notas: [60, 67] }],   // botones que cambian la escena
+  preguntas: [{ texto: '…', opciones: ['a', 'b'], correcta: 1, porque: '…' }],
+  // Con lo siguiente, además es un día de la ruta:
+  dia: 31, objetivo: 'Qué lograrás hoy.', minutos: [1, 10, 10, 10, 15],
+  setup: ['piano', ['tempo', 60]],                        // pasos de motor/panel.js
+  calentamiento: [{ ejercicio: 'ejercicio_arpegio', bpm: 60, reps: 3 }],
+  gimnasio: [{ tipo: 'sniper', meta: 10, teclas: 't', zona: 5, ver: 'ciego' }], // o lectura, oido, improvisa
+  pieza: { obra: 'cancion_x', version: 2, tramos: [[1, 4]], ritmo: 60, reps: 2 },
 });
 ```
 
-`[[clave|texto]]` enlaza con el glosario (`motor/glosario.js`). Un nivel se abre al responder todas las lecciones del anterior.
+- Los días van seguidos y sin huecos. Para sumar el 31 basta su archivo y una línea en `indice.js`; los niveles 5 a 10 ya tienen nombre.
+- `[[clave|texto]]` enlaza con el glosario (`motor/glosario.js`).
+- Si la obra espera su `.mid`, `pieza.suplente` y `pieza.tramosSuplente` dicen qué practicar mientras tanto.
 
 ## Dispositivos
 

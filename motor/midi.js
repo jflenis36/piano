@@ -40,6 +40,7 @@
         for (const midi of this.pulsadas.keys()) this.alSoltar(midi);
         this.pulsadas.clear();
       }
+      this.conectado = entradas.length > 0;
       this.alCambiar(entradas.map((e) => e.name));
     }
 

@@ -73,6 +73,27 @@
     audiacion: ['Audiación', 'Oír la música dentro de la cabeza antes de tocarla o sin que suene.', 'Leer en silencio y aun así «oír» las palabras.', lineas(bola(50, 47) + bola(100, 37) + bola(150, 42))],
     primera_vista: ['Lectura a primera vista', 'Tocar una partitura que nunca habías visto, sin parar.', 'Leer en voz alta una noticia que acabas de abrir.', lineas(bola(40, 52) + bola(80, 42) + bola(120, 47) + bola(160, 32))],
     do_central: ['Do central', 'El Do más cercano al centro del teclado. Aquí se llama C4; en el manual de Yamaha aparece como C3. Es la misma tecla.', 'El kilómetro cero de un país.', teclas({ 0: 'C4' })],
+    gran_pentagrama: ['Gran pentagrama', 'Las dos claves escritas juntas: Sol arriba y Fa abajo. El Do central queda en medio.', 'Un edificio de dos pisos con un descanso compartido.', lineas(bola(60, 67, 'Do central, justo debajo'))],
+    linea_adicional: ['Línea adicional', 'Una rayita propia para las notas que no caben en las cinco líneas.', 'Un banquito para alcanzar un poco más allá de la escalera.', lineas(`<rect x="46" y="66" width="28" height="1.5" fill="#f1f3f5"/>${bola(60, 67, 'Do central')}`)],
+    redonda: ['Redonda', 'La figura que dura cuatro pulsos. Llena un compás de 4/4.', 'Una respiración larga y completa.', pulsos(cuatro, [0])],
+    blanca: ['Blanca', 'La figura que dura dos pulsos: la mitad de una redonda.', 'Media pizza de cuatro porciones.', pulsos(cuatro, [0, 0.5])],
+    corchea: ['Corchea', 'La figura que dura medio pulso. Dos corcheas caben en una negra.', 'Dos pasitos en el tiempo de un paso.', pulsos(cuatro, [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875])],
+    silencio: ['Silencio', 'Un signo que pide no tocar durante un tiempo exacto. Se cuenta igual que una nota.', 'La pausa entre dos frases: sin ella, no se entiende nada.', pulsos(cuatro, [0, 0.5])],
+    puntillo: ['Puntillo', 'Un punto junto a la nota que le suma la mitad de su duración.', 'Un café con un poco más: la taza y media taza.', pulsos([[0, 1], [0.33, 0.5], [0.66, 0.5]], [0])],
+    ligadura: ['Ligadura', 'Una curva que une dos notas iguales: se toca una vez y se sostiene la suma.', 'Dos vagones enganchados que cruzan juntos el puente.', lineas(`${bola(70, 37)}${bola(150, 37)}<path d="M72 48q39 16 78 0" fill="none" stroke="#f1f3f5" stroke-width="2"/>`)],
+    acompanamiento: ['Acompañamiento', 'Lo que suena debajo de la melodía y la sostiene. Suele ir en la izquierda y más suave.', 'El marco de un cuadro: se nota si falta, pero no debe robar la mirada.', pulsos(cuatro)],
+    tercera: ['Tercera', 'La distancia de tres letras: Do-Mi. Mide 4 semitonos si es mayor y 3 si es menor.', 'El ingrediente que decide si la salsa es dulce o ácida.', teclas({ 0: 'C', 4: 'E' })],
+    quinta: ['Quinta', 'La distancia de cinco letras: Do-Sol. Suele medir 7 semitonos y suena muy estable.', 'Las dos patas que sostienen una mesa.', teclas({ 0: 'C', 7: 'G' })],
+    sensible: ['Sensible', 'La nota que está un semitono debajo de la casa y empuja hacia ella.', 'El último escalón antes de la puerta: nadie se queda ahí.', teclas({ 11: 'B', 12: 'C' })],
+    inversion: ['Inversión', 'El mismo acorde con otra de sus notas abajo.', 'Las mismas tres personas en una foto, en otro orden.', teclas({ 4: 'E', 7: 'G', 12: 'C' })],
+    grado: ['Grado', 'El número de una nota o de un acorde dentro de su escala. Se escribe en romanos.', 'El número de camiseta en un equipo.', teclas({ 0: 'I', 5: 'IV', 7: 'V', 9: 'vi' })],
+    progresion: ['Progresión', 'Una serie de acordes en un orden que cuenta algo: salir, tensar y volver.', 'El argumento de una historia corta.', pulsos([[0, 1], [0.25, 0.8], [0.5, 0.6], [0.75, 0.8]])],
+    arpegio: ['Arpegio', 'Las notas de un acorde tocadas una tras otra.', 'Abrir un abanico varilla por varilla.', lineas(bola(40, 57) + bola(85, 47) + bola(130, 37) + bola(175, 47))],
+    pentatonica: ['Pentatónica', 'Una escala de cinco notas sin semitonos. En Do: C D E G A.', 'Una caja de colores en la que todos combinan.', teclas({ 0: 'C', 2: 'D', 4: 'E', 7: 'G', 9: 'A' })],
+    improvisacion: ['Improvisación', 'Inventar música en el momento, con notas y ritmos que ya conoces.', 'Conversar: no memorizas las frases, pero conoces las palabras.', lineas(bola(40, 47) + bola(85, 37) + bola(130, 52) + bola(175, 42))],
+    relativa: ['Tonalidades relativas', 'Una mayor y una menor que usan las mismas notas con distinta casa: Do mayor y La menor.', 'La misma casa vista desde la puerta de atrás.', teclas({ 0: 'C', 9: 'A' })],
+    dinamica: ['Dinámica', 'Los cambios de volumen: de piano (suave) a forte (fuerte).', 'Contar un secreto y luego gritar un gol.', pulsos([[0, 0.2], [0.2, 0.4], [0.4, 0.7], [0.6, 1], [0.8, 0.5]])],
+    frase: ['Frase', 'Una idea musical completa, casi siempre de cuatro u ocho compases.', 'Una oración con su punto final.', lineas(`${bola(40, 47)}${bola(85, 37)}${bola(130, 42)}${bola(175, 52)}<path d="M40 24q70 -20 138 8" fill="none" stroke="#f1f3f5" stroke-width="2"/>`)],
     touch_response: ['Touch Response', 'La función 004 del PSR-E383: decide si tocar más fuerte suena más fuerte. Tiene Soft, Medium, Hard y Off.', 'La diferencia entre un interruptor y un regulador de luz.', pulsos([[0, 0.3], [0.25, 0.55], [0.5, 0.8], [0.75, 1]])],
   };
 
@@ -85,7 +106,8 @@
       if (!T[clave]) throw new Error(`Falta en el glosario: ${clave}`);
       return `<button type="button" class="termino" data-termino="${clave}">${visto || VISTO[clave] || T[clave][0].toLowerCase()}</button>`;
     })
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
   PS.iniciarGlosario = () => {
     const nota = document.createElement('div');
