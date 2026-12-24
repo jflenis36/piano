@@ -1,6 +1,6 @@
 PianoStudio.etapa(1, 'Sonido y descubrimiento del teclado', 'Saber qué es un sonido, cómo se llaman las teclas y cómo sentarte frente a ellas.', (L) => {
   L('sonido', 'Qué es un sonido', {
-    dia: 1, comp: 'acustica',
+    dia: 1, comp: 'acustica', meta: 'Entender qué vibra cuando suena una nota y qué hace que sea grave, aguda, fuerte o suave.',
     por: 'Todo lo demás (notas, acordes, volumen, afinación) son formas de organizar vibraciones. Si entiendes esto, nada de lo que viene será magia.',
     sec: [
       ['Las cuatro cualidades', 'Cualquier sonido se describe con cuatro cosas. **Altura**: si es grave o agudo; depende sobre todo de la [[frecuencia]]. **Intensidad**: si es fuerte o suave; depende sobre todo de la [[amplitud]], el tamaño de la vibración. **Duración**: cuánto se sostiene. **[[timbre|Timbre]]**: el color que distingue un piano de una voz.'],

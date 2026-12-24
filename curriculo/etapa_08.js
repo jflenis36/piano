@@ -1,6 +1,6 @@
 PianoStudio.etapa(8, 'Acordes y armonía inicial', 'Construir tríadas, leer cifrados y entender por qué un acorde lleva a otro.', (L) => {
   L('triada_mayor', 'La tríada', {
-    dia: 20, comp: 'triadas', por: 'Tres notas bastan para acompañar miles de canciones.',
+    dia: 20, comp: 'triadas arpegios', por: 'Tres notas bastan para acompañar miles de canciones.',
     sec: [
       ['Por qué terceras apiladas', 'Un [[acorde]] de tríada es fundamental, tercera y quinta. Las tres aparecen pronto en la serie armónica: una de las razones por las que se funden tan bien.'],
       ['Se reconoce por las letras', 'Escribe letras alternas y tienes la tríada: Do-Mi-Sol, Re-Fa-La. Después ajusta las alteraciones hasta que los semitonos den 4+3. Re mayor necesita Fa♯.'],

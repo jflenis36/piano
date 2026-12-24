@@ -119,7 +119,7 @@
     else if (uso.obra) { repertorio.elegir(uso.obra); irA('repertorio'); }
     else if (uso.cuaderno) irA('libre', 5);
     else { irA('libre', 4); vistas[4].abrir(uso); }
-    volver = { rotulo: 'Volver a la lección', ir: () => { if (enDia) { ruta.entrarDia(enDia); ruta.abrirBloque(3); } else { irA('curriculo', l.etapa); abrirLeccion(l); } } };
+    volver = { rotulo: 'Volver a la lección', ir: () => { if (enDia) { ruta.entrarDia(enDia); ruta.abrirBloque(3); } else { irA('curriculo', l.etapa); abrirLeccion(l, { paso: 'aplicar' }); } } };
     titulo = l.titulo;
     pintarBarra();
   }
@@ -243,10 +243,9 @@
     vacia.className = 'pieza-vacia tarjeta';
     p.raiz.append(vacia);
     const boton = (clase, texto) => Object.assign(document.createElement('button'), { type: 'button', className: clase, textContent: texto });
-    const sobre = boton('sobre', 'Acerca de');
     const quitar = boton('quitar', 'Quitar');
     const estudio = boton('analizar', 'Analizar');
-    $('.controles', p.raiz).append(estudio, quitar, sobre);
+    $('.extremo', p.raiz).append(estudio, quitar);
     $('#fase-5').append(p.raiz);
     const [sel, ver, sec] = ['.pieza', '.version', '.seccion'].map((s) => $(s, extremo));
 
@@ -277,13 +276,9 @@
     function poner() {
       const c = actual();
       quitar.hidden = !c.importado;
-      ver.hidden = sec.hidden = sobre.hidden = estudio.hidden = !!c.pendiente;
+      ver.hidden = sec.hidden = estudio.hidden = !!c.pendiente;
       vacia.hidden = !c.pendiente;
       estudio.onclick = () => { motor.pausar(); dialogoAnalisis(c, (a, b) => zona(a, b)); };
-      sobre.onclick = () => {
-        motor.pausar();
-        p.informar(c.titulo, `${c.descripcion ? c.descripcion + ' ' : ''}Fuente: ${c.fuente}. Los dedos que no vienen en la fuente son una sugerencia automática. Las versiones 1 y 2 usan solo notas del original.`);
-      };
       if (c.pendiente) {
         vacia.innerHTML = `<h2>${seguro(c.titulo)}</h2><p>${seguro(c.autor)}</p>
           <p>Esta obra tiene derechos de autor y no tengo una partitura verificada, así que no inventé sus notas. ${seguro(c.descripcion)}</p>
@@ -411,9 +406,10 @@
     const comps = e.competencias.map(({ id, porque }) => {
       const x = PS.competencias.get(id);
       const lecc = [...PS.lecciones.values()].find((y) => y.comp.includes(id) && !PS.leccionResuelta(a, y));
-      return `<li><span>${seguro(x.titulo)} <small class="tenue">por ${seguro(porque)}</small></span>${PS.chipEstado(a.ver(id))}${lecc && !a.listo(id) ? `<button type="button" data-leccion="${lecc.id}">Ver lección</button>` : ''}</li>`;
+      return `<li><span>${seguro(x.titulo)} <small class="tenue">· ${seguro(porque)}</small></span>${PS.chipEstado(a.ver(id))}${lecc && !a.listo(id) ? `<button type="button" data-leccion="${lecc.id}">Ver lección</button>` : ''}</li>`;
     }).join('');
     d.innerHTML = `<div class="fila"><h2 id="t-analisis">${seguro(c.titulo)}</h2><button type="button" class="cerrar" aria-label="Cerrar">×</button></div>
+      <p class="tenue">${seguro(c.descripcion ? `${c.descripcion} ` : '')}Fuente: ${seguro(c.fuente || 'ejercicio propio')}. Los dedos que no vienen en la fuente son una sugerencia automática. Las versiones 1 y 2 usan solo notas del original.</p>
       <div class="dos"><div><h3>Leído en ${c.importado ? 'tu archivo' : 'la partitura'}</h3>
         <dl><dt>Notas</dt><dd>${l.notas}, de ${n(l.baja)} a ${n(l.alta)}</dd><dt>Compases</dt><dd>${l.compases} de ${l.compas.join('/')}${l.cambiosDeCompas.length ? `, con ${l.cambiosDeCompas.length} cambios de compás` : ''}</dd>
         <dt>Velocidad</dt><dd>${l.bpm} BPM${l.tempos.length > 1 ? `, con ${l.tempos.length - 1} cambios (de ${Math.min(...l.tempos.map((x) => x.bpm))} a ${Math.max(...l.tempos.map((x) => x.bpm))}). La app usa la inicial` : ''}</dd>

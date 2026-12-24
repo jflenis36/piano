@@ -30,7 +30,7 @@
             <button type="button" class="tocar">${ICONO.tocar}<span>Play</span></button>
           </div>
           <label class="tempo"><output></output><input type="range" min="${min}" max="${max}" step="${secuencia ? 5 : 1}" aria-label="Velocidad"><span>${secuencia ? '%' : 'BPM'}</span></label>
-          ${secuencia ? '<label class="llave"><input type="checkbox" class="repetir"><span>Bucle sin contar</span></label>'
+          ${secuencia ? '<label class="llave"><input type="checkbox" class="repetir"><span>Bucle libre</span></label>'
     : `<div class="grupo bucle">
             <label class="llave"><input type="checkbox" class="repetir"><span>Bucle</span></label>
             <label>del <select class="desde" aria-label="Desde el compás"></select></label>
@@ -38,7 +38,7 @@
           </div>`}
           <label class="llave"><input type="checkbox" class="clic" checked><span>Metrónomo</span></label>
           <label class="llave"><input type="checkbox" class="guia" checked><span>Sonido guía</span></label>
-          <button type="button" class="limpia">Pantalla limpia</button>
+          <button type="button" class="limpia">Ver limpio</button>
           <i class="corte"></i>
           <button type="button" class="ampliar">Ampliar teclas</button>
         </div>
@@ -91,7 +91,7 @@
     // Modo Atril despejado: quedan la partitura, el teclado y el botón de tocar.
     _limpia(si) {
       document.body.classList.toggle('atril', si);
-      this.$('.limpia').textContent = si ? 'Mostrar controles' : 'Pantalla limpia';
+      this.$('.limpia').textContent = si ? 'Mostrar controles' : 'Ver limpio';
     }
 
     desactivar() {
@@ -314,7 +314,7 @@
         return otra ? [`Seguir: ${MANOS[otra]}`, () => this.elegirMano(otra), 'principal'] : ['Cerrar', null, 'principal'];
       };
       if (medido) {
-        if (completa) this._evidencia(medido.precision, medido);
+        if (completa) this._evidencia(resultado.precision, resultado);
         return this._tarjeta(titulo, datos, [repetir, seguir()]);
       }
       const valorar = (v) => () => {
@@ -328,6 +328,7 @@
 
     // Deja la evidencia de una pasada completa. fuente: medida por USB-MIDI, tocada en pantalla o según tú.
     _evidencia(valor, medido) {
+      if (medido && !medido.origen) return; // cable conectado, pero nadie tocó: no hay nada que anotar
       const ids = PS.competenciasDePieza(this.cartucho);
       const fuente = !medido ? 'propia' : medido.origen === 'midi' ? 'midi' : 'pantalla';
       if (ids.length) this.motor.aprendizaje.tocar(ids, { valor, fuente, obra: this.cartucho.id.replace(/__v\d$/, '') });

@@ -141,20 +141,20 @@
       motor.teclado.ampliar(false);
       motor.teclado.rotular(motor.progreso.datos.ajustes.nombres || 'letra');
       const probar = () => { motor.aprendizaje.explorar(l.comp); this._hecho('explorar'); };
-      this.raiz.querySelectorAll('[data-oir]').forEach((b) => {
+      this.raiz.querySelectorAll('.texto-leccion [data-oir]').forEach((b) => {
         b.onclick = () => {
           const [, texto, bpm] = l.ejemplos[b.dataset.oir];
           motor.sonar(PS.secuencia(texto, bpm));
           probar();
         };
       });
-      this.raiz.querySelectorAll('[data-prueba]').forEach((b) => {
+      this.raiz.querySelectorAll('.texto-leccion [data-prueba]').forEach((b) => {
         b.onclick = () => {
           const { rotulo, titulo, texto, ...cambio } = l.pruebas[b.dataset.prueba];
           motor.detener();
           this.escenario.mostrar({ ...(cambio.tipo ? {} : l.escena), ...cambio, ...(titulo ? { titulo, texto } : {}) });
           this.escenario.oir();
-          this.raiz.querySelectorAll('[data-prueba]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+          this.raiz.querySelectorAll('.texto-leccion [data-prueba]').forEach((x) => x.setAttribute('aria-pressed', x === b));
           probar();
         };
       });

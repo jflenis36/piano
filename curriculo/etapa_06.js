@@ -86,7 +86,7 @@ PianoStudio.etapa(6, 'Intervalos y escalas', 'Medir distancias con el ojo y el o
     q: [['¿Por qué Fa mayor lleva Si♭ y no La♯?', ['Porque suena distinto en el piano', 'Porque ya hay un La: cada letra aparece una vez', 'Por costumbre sin motivo'], 1, 'Así se lee sin tropiezos.'], ['¿Qué grado tira con más fuerza hacia la tónica?', ['El 2', 'El 7', 'El 6'], 1, 'Está a un semitono.']],
   });
   L('paso_pulgar', 'Digitar una escala', {
-    dia: 16, comp: 'escala_mayor', por: 'Cinco dedos y ocho notas: la solución es viajar.',
+    dia: 16, comp: 'escala_mayor escalas_tecnica', por: 'Cinco dedos y ocho notas: la solución es viajar.',
     sec: [
       ['Prepara, no llegues tarde', 'El pulgar empieza a moverse bajo la palma **apenas** ha tocado, no cuando le toca el turno. La mano se desplaza de lado de forma continua; el codo no aletea.'],
       ['Al bajar', 'Ahora cruza el 3 (o el 4) por encima del pulgar. Es el mismo punto de la escala visto al revés.'],

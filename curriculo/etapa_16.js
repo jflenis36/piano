@@ -1,6 +1,6 @@
 PianoStudio.etapa(16, 'Composición y arreglos', 'Convertir una idea en una pieza y adaptar música existente con criterio.', (L) => {
   L('desarrollar_motivo', 'Desarrollar un motivo', {
-    comp: 'forma expresion', meta: 'Sacar una pieza entera de cuatro notas.',
+    comp: 'forma expresion composicion', meta: 'Sacar una pieza entera de cuatro notas.',
     por: 'Lo difícil no es tener ideas: es quedarse con una y hacerla crecer.',
     sec: [
       ['Ocho operaciones', '**Repetir. Secuenciar** (la misma idea más arriba o más abajo). **Invertir** (lo que subía baja). **Retrogradar** (de atrás adelante). **Aumentar** o **disminuir** (duraciones al doble o a la mitad). **Fragmentar** (usar solo un trozo). **Adornar.**'],
@@ -18,7 +18,7 @@ PianoStudio.etapa(16, 'Composición y arreglos', 'Convertir una idea en una piez
     q: [['Do-Mi-Sol se convierte en Re-Fa-La. ¿Qué operación es?', ['Inversión', 'Secuencia', 'Aumentación'], 1, 'La misma idea en otro grado.'], ['¿Qué suele conservar mejor la identidad de un motivo?', ['El ritmo', 'El volumen', 'El dedo'], 0, 'Se reconoce aunque cambien las notas.'], ['Duplicar todas las duraciones es…', ['Fragmentar', 'Aumentar', 'Retrogradar'], 1, 'Suena más amplio.']],
   });
   L('componer', 'Componer una pieza breve', {
-    comp: 'forma progresiones', meta: 'Terminar una pieza de 16 compases.',
+    comp: 'forma progresiones composicion', meta: 'Terminar una pieza de 16 compases.',
     por: 'Terminar algo pequeño enseña más que empezar diez cosas grandes.',
     sec: [
       ['Plan de cuatro decisiones', 'Tonalidad, compás, carácter y forma. Por ejemplo: La menor, 3/4, tranquilo, A A′ B A′. Cuatro compases por letra: dieciséis en total.'],

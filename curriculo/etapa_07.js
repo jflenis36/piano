@@ -1,6 +1,6 @@
 PianoStudio.etapa(7, 'Tonalidades', 'Leer cualquier armadura, moverte entre tonalidades y distinguir mayor de menor.', (L) => {
   L('sol_mayor', 'Sol mayor y la armadura', {
-    dia: 17, comp: 'armaduras escala_mayor', por: 'La tonalidad te dice qué notas esperar. Cuando algo se sale, lo notas: ahí suele estar lo interesante.',
+    dia: 17, comp: 'armaduras escala_mayor escalas_tecnica', por: 'La tonalidad te dice qué notas esperar. Cuando algo se sale, lo notas: ahí suele estar lo interesante.',
     sec: [
       ['Tonalidad no es solo escala', 'La **escala** es la lista de notas ordenadas. La **tonalidad** es un sistema de relaciones alrededor de una casa. Una pieza en Sol mayor puede usar notas de fuera sin dejar de estar en Sol mayor.'],
       ['Leer una armadura', 'La [[armadura]] vale para **todas** las octavas y para toda la pieza, hasta que otra la cambie. Los sostenidos aparecen siempre en este orden: Fa Do Sol Re La Mi Si.'],

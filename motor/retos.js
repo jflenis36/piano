@@ -300,7 +300,7 @@
     leer_tecla({ clave = 'sol', de, a, alteradas = false }, r) {
       const [x, y] = RANGO[clave];
       const n = deGrado(entero(r, de ?? x, a ?? y));
-      if (alteradas) n.a = el(r, [0, -1, 1]);
+      if (alteradas) n.a = el(r, [0, -1, 1].filter((x) => { const m = T.midi({ ...n, a: x }); return m >= 36 && m <= 96; }));
       return {
         enunciado: 'Toca en el teclado la nota escrita, en su octava exacta', error: 'visual', item: clave + T.escribir(n), figura: { hoja: hoja([n], { clave, d: 4 }) }, respuesta: { modo: 'teclas', metas: [T.midi(n)] },
         pista: `Se llama ${corto(n)}. ${clave === 'sol' ? 'El Do central va en una línea adicional debajo del pentagrama.' : 'El Do central va en una línea adicional encima del pentagrama.'}`, porque: `${nom(n)}, octava ${n.o}.`,

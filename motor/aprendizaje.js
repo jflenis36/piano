@@ -77,6 +77,7 @@
 
     // Una ejecución en el teclado. fuente: 'midi' (medida en tu Yamaha), 'pantalla' (teclas de la app) o 'propia' (lo dices tú).
     tocar(ids, { valor, fuente, obra }) {
+      if (!(valor >= 0 && valor <= 1)) throw new Error('El valor de una ejecución va de 0 a 1.');
       for (const id of ids) {
         const f = this._ficha(id);
         f.tocadas = [...f.tocadas, [this.dia, Math.round(valor * 100), { midi: 'm', pantalla: 'p', propia: 't' }[fuente], obra]].slice(-RECUERDA);

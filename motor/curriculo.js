@@ -48,7 +48,7 @@
       debe(PS.areas[c.area], `${c.id}: área desconocida`);
       c.requiere.forEach((r) => debe(PS.competencias.has(r), `${c.id}: requiere ${r}`));
       c.retos.forEach(([t]) => debe(t === 'concepto' || PS.tiposDeReto.includes(t), `${c.id}: reto ${t}`));
-      debe([...PS.lecciones.values()].some((l) => l.comp.includes(c.id)) || c.ejecucion, `${c.id}: ninguna lección la enseña`);
+      debe([...PS.lecciones.values()].some((l) => l.comp.includes(c.id)), `${c.id}: ninguna lección la enseña`);
       if (c.retos.some(([t]) => t === 'concepto')) debe(PS.preguntasDe(c.id).length >= (c.variedad || 3), `${c.id}: solo ${PS.preguntasDe(c.id).length} preguntas`);
     }
     // Ninguna competencia puede necesitarse a sí misma.

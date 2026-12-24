@@ -1,6 +1,6 @@
 PianoStudio.etapa(10, 'Independencia de manos', 'Que cada mano tenga su ritmo, su volumen y su propia voz.', (L) => {
   L('melodia_acompanamiento', 'Melodía y acompañamiento', {
-    comp: 'expresion', meta: 'Hacer que una mano cante mientras la otra sostiene.',
+    comp: 'expresion acompanamiento', meta: 'Hacer que una mano cante mientras la otra sostiene.',
     por: 'Es la textura más habitual del piano y lo primero que distingue a quien toca notas de quien hace música.',
     sec: [
       ['Dos volúmenes', 'La melodía por delante, el acompañamiento un paso atrás. No hay una proporción exacta; si puedes cantar la melodía encima de tu propio sonido, el balance es bueno.'],

@@ -392,7 +392,8 @@ body:is([data-lugar=dia], [data-lugar=leccion], [data-lugar=sesion]) .pestanas-a
 [data-lugar=dia] :is(.fases, .derecha), [data-lugar=leccion] .derecha, [data-lugar=sesion] .derecha { order: 2; }
 :is([data-lugar=dia], [data-lugar=leccion], [data-lugar=sesion]) h1 { display: none; }
 :is([data-lugar=dia], [data-lugar=leccion], [data-lugar=sesion]) #nivel { font-size: .9rem; color: var(--texto); white-space: normal; }
-[data-lugar=libre] .barra-superior { flex-wrap: wrap; row-gap: 0; }
+[data-lugar=libre] .barra-superior { flex-wrap: wrap; row-gap: 0; padding-top: calc(4px + env(safe-area-inset-top, 0px)); }
+[data-lugar=libre] #nivel { display: none; }
 [data-lugar=libre] .fases { order: 5; flex: 1 0 100%; justify-content: flex-start; border-top: 1px solid var(--linea); }
 [data-lugar=libre] .fases button { min-height: 44px; }
 .derecha { margin-left: auto; }
@@ -541,8 +542,15 @@ body:is([data-lugar=dia], [data-lugar=leccion], [data-lugar=sesion]) .pestanas-a
 .atril :is(.barra-superior, .meta, #aviso) { display: none; }
 .atril .controles { padding: 4px 12px; background: none; border: 0; position: absolute; right: 0; top: 0; z-index: 3; }
 .atril .controles > :not(.transporte, .limpia) { display: none; }
-.limpia { order: 4; }
-.controles > .analizar { order: 4; }
+.limpia { order: 4; margin-left: auto; }
+.practica:not(.secuencia) .limpia { order: 2; }
+.practica:not(.secuencia) .consejo { flex: 1 1 0; min-width: 120px; }
+@media (min-width: 900px) and (max-width: 1220px) {
+  .secuencia .manos button { width: 122px; font-size: .74rem; line-height: 1.15; padding: 0 4px; white-space: normal; }
+  .secuencia .tempo input { width: 60px; }
+}
+#analisis h2 ~ .tenue { margin-bottom: 14px; }
+#analisis h2 + .cerrar { margin-left: auto; }
 
 @media (max-width: 960px) {
   .pestanas-app { overflow-x: auto; }

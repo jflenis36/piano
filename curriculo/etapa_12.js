@@ -1,6 +1,6 @@
 PianoStudio.etapa(12, 'Técnica e interpretación intermedia', 'Controlar volumen, saltos, velocidad y pedal al servicio de la música.', (L) => {
   L('dinamica', 'Dinámica: velocidad, no fuerza', {
-    dia: 28, comp: 'expresion signos', por: 'Con las mismas notas puedes susurrar o proclamar. La diferencia está en cómo llega el dedo.',
+    dia: 28, comp: 'expresion signos dinamica', por: 'Con las mismas notas puedes susurrar o proclamar. La diferencia está en cómo llega el dedo.',
     sec: [
       ['Lo que mide tu teclado', 'El PSR-E383 mide **qué tan rápido** baja la tecla. Seguir empujando en el fondo no agrega nada. Para sonar fuerte, deja caer más peso con más velocidad; para sonar suave, acompaña la tecla despacio.'],
       ['Crecer es repartir', 'En un crescendo de ocho notas casi todos llegan al máximo en la cuarta. Empieza **más suave** de lo que crees y guarda la última.'],
@@ -17,7 +17,7 @@ PianoStudio.etapa(12, 'Técnica e interpretación intermedia', 'Controlar volume
     q: [['Ya bajaste la tecla. ¿Apretar más la hace sonar más?', ['Sí', 'No: cuenta la velocidad con que bajó', 'Solo en las graves'], 1, 'Después del ataque ya no puedes subir el volumen.'], ['En un crescendo largo, lo más importante es…', ['Empezar suave', 'Tocar más rápido', 'Usar pedal'], 0, 'Necesitas espacio para crecer.']],
   });
   L('arpegios_velocidad', 'Arpegios, saltos, velocidad y resistencia', {
-    comp: 'postura inversiones', meta: 'Moverte lejos y rápido sin ponerte rígido.',
+    comp: 'postura inversiones arpegios', meta: 'Moverte lejos y rápido sin ponerte rígido.',
     por: 'La velocidad aparece cuando sobran movimientos que quitar, no cuando se añade esfuerzo.',
     sec: [
       ['Arpegios', 'La mano no se estira como un compás: el **brazo la lleva** y la muñeca dibuja un arco. El pulgar pasa como en la escala, pero la distancia es mayor: desplaza el antebrazo.'],

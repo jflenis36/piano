@@ -1,6 +1,6 @@
 PianoStudio.etapa(15, 'Improvisación', 'Inventar en el momento con recursos claros y escucha atenta.', (L) => {
   L('improvisar_poco', 'Improvisar con una, dos y tres notas', {
-    comp: 'melodia_oido', meta: 'Perder el miedo y descubrir que el ritmo es la mitad de la idea.',
+    comp: 'melodia_oido improvisacion', meta: 'Perder el miedo y descubrir que el ritmo es la mitad de la idea.',
     por: 'Improvisar no es tocar cualquier cosa: es elegir rápido entre pocas opciones.',
     sec: [
       ['Una nota', 'Elige Sol. Durante un minuto solo tienes ritmo, volumen y silencio. Si suena interesante con una nota, sonará con siete.'],
@@ -19,7 +19,7 @@ PianoStudio.etapa(15, 'Improvisación', 'Inventar en el momento con recursos cla
     q: [['Tu improvisación suena confusa. ¿Qué pruebas?', ['Más notas', 'Menos notas y repetir una idea', 'Más velocidad'], 1, 'La repetición crea sentido.'], ['¿Qué hace que una respuesta conteste a la pregunta?', ['Que comparta ritmo o contorno', 'Que sea más fuerte', 'Que sea más larga'], 0, 'El parecido las une.'], ['Tocas una nota que no querías. ¿Qué haces?', ['Paro', 'La resuelvo o la repito como idea', 'Empiezo de nuevo'], 1, 'Lo que sigue le da sentido.']],
   });
   L('pentatonica', 'La pentatónica', {
-    dia: 25, comp: 'otras_escalas', por: 'Cinco notas sin semitonos: la forma más amable de empezar a inventar.',
+    dia: 25, comp: 'otras_escalas improvisacion', por: 'Cinco notas sin semitonos: la forma más amable de empezar a inventar.',
     sec: [
       ['Por qué es tan amable', 'Quita los grados 4 y 7 de la escala mayor: desaparecen los dos semitonos y el tritono. Quedan pocas fricciones con los acordes habituales.'],
       ['La misma, dos casas', 'Do-Re-Mi-Sol-La es Do pentatónica mayor y, empezando en La, La pentatónica menor. Tu nota de reposo decide.'],
@@ -53,7 +53,7 @@ PianoStudio.etapa(15, 'Improvisación', 'Inventar en el momento con recursos cla
     q: [['¿Qué acorde ocupa los compases 5 y 6?', ['I', 'IV', 'V'], 1, 'I×4, IV×2, I×2, V, IV, I, V.'], ['La nota que se añade a la pentatónica menor es…', ['♭5', '♯7', '♭2'], 0, 'Entre el 4 y el 5.'], ['En el blues, la tónica como acorde 7 suena…', ['A error', 'Estable: es la norma del estilo', 'Siempre a dominante'], 1, 'El contexto lo cambia todo.']],
   });
   L('improvisar_acordes', 'Improvisar sobre acordes', {
-    comp: 'melodia_oido funciones', meta: 'Que tu melodía siga a la armonía.',
+    comp: 'melodia_oido funciones improvisacion', meta: 'Que tu melodía siga a la armonía.',
     por: 'Es el paso de «jugar con una escala» a «decir algo sobre estos acordes».',
     sec: [
       ['Notas del acorde primero', 'Toca la progresión y usa solo 1, 3 y 5 de cada acorde en la derecha. Suena limitado: es el esqueleto.'],

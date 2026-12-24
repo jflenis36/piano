@@ -16,7 +16,7 @@ PianoStudio.etapa(11, 'Acompañamiento y armonía aplicada', 'Usar los acordes p
     q: [['vi–IV–I–V comparte acordes con…', ['I–V–vi–IV, empezando en otro punto', 'ii–V–I', 'Ninguna'], 0, 'Es la misma rueda.'], ['ii–V–I en Sol mayor es…', ['Am–D–G', 'Dm–G–C', 'Bm–E–A'], 0, 'Grados 2, 5 y 1 de Sol.']],
   });
   L('acompanar', 'Patrones de acompañamiento', {
-    dia: 24, comp: 'funciones progresiones', por: 'Con cuatro patrones puedes acompañar casi cualquier canción.',
+    dia: 24, comp: 'funciones progresiones acompanamiento', por: 'Con cuatro patrones puedes acompañar casi cualquier canción.',
     sec: [
       ['Cuatro texturas', '**Bloque**: todo junto, solemne. **Bajo y acorde**: un-chin, bailable. **Arpegio**: nota a nota, fluido. **Alberti**: grave-aguda-media-aguda, clásico. Mismos acordes, cuatro climas.'],
       ['Elegir según la melodía', 'Melodía con muchas notas: acompañamiento quieto. Melodía con notas largas: acompañamiento con movimiento. Se turnan para hablar.'],

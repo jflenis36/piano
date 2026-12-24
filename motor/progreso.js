@@ -47,10 +47,14 @@
           let leido = null;
           try { leido = JSON.parse(texto); } catch { /* se respalda abajo */ }
           if (valido(leido)) {
-            if (leido.version === 1 && !almacen.getItem(CLAVE + '.v1')) almacen.setItem(CLAVE + '.v1', texto);
             this.datos = migrar(leido);
+            // La migración conserva todo: si no cabe la copia de seguridad, el progreso sigue vivo.
+            try { if (leido.version === 1 && !almacen.getItem(CLAVE + '.v1')) almacen.setItem(CLAVE + '.v1', texto); } catch { /* sin espacio */ }
+          } else {
+            this.intocable = true; // nunca se pisa sin copia
+            almacen.setItem(CLAVE + '.ilegible', texto);
+            this.intocable = false;
           }
-          else almacen.setItem(CLAVE + '.ilegible', texto); // nunca se pisa sin copia
         }
         this.guardar();
       } catch {
@@ -59,6 +63,7 @@
     }
 
     guardar() {
+      if (this.intocable) return;
       try {
         this.almacen.setItem(CLAVE, JSON.stringify(this.datos));
         this.persistente = true;
@@ -175,6 +180,7 @@
       if (!valido(p) || (completa && !Array.isArray(d.importados))) throw new Error('El archivo no es una copia de progreso válida.');
       try { this.almacen.setItem(CLAVE + '.anterior', JSON.stringify(this.datos)); } catch { /* sin espacio para la copia previa */ }
       this.datos = migrar(p);
+      this.intocable = false;
       this.guardar();
       return completa ? d.importados : null;
     }
